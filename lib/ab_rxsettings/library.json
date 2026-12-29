@@ -1,0 +1,7 @@
+{
+  "name": "ab_rxsettings",
+  "version": "0.1.0",
+  "description": "Receiver settings that are changed in its setup mode (Afterburner websocket address, hold-off, OLED sleep): defaults, validation, JSON, hardware independent",
+  "platforms": "*",
+  "frameworks": "*"
+}

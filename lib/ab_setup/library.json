@@ -1,0 +1,7 @@
+{
+  "name": "ab_setup",
+  "version": "0.1.0",
+  "description": "Boot guard for the sender: decides when to enter setup mode (double reset, ENTER held at power-up, boot loop), hardware independent",
+  "platforms": "*",
+  "frameworks": "*"
+}

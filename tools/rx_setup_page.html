@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterburner receiver setup</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --fg: #1b1b1b; --line: #8884; --ok: #2e9e44; --bad: #d33; --purple: #7a2fd0; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151515; --fg: #eee; } }
+  body { margin: 0; padding: 0 0 3rem; background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, sans-serif; }
+  #banner { background: var(--purple); color: #fff; padding: .5rem .8rem; text-align: center; }
+  main { padding: 0 .9rem; max-width: 34rem; margin: 0 auto; }
+  h1 { font-size: 1.3rem; margin: .9rem 0 .2rem; }
+  h2 { font-size: 1rem; margin: 1.3rem 0 .3rem; opacity: .75; text-transform: uppercase; letter-spacing: .05em; }
+  .row { display: flex; align-items: center; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+  .row label { flex: 1 1 auto; }
+  .hint { display: block; font-size: .8rem; opacity: .6; }
+  input, select { flex: 0 0 9rem; width: 9rem; font-size: 1.05rem; padding: .3rem; box-sizing: border-box; }
+  select#abLink { flex-basis: 11rem; width: 11rem; }
+  input[type=number] { text-align: right; }
+  .unit { flex: 0 0 1.6rem; opacity: .7; }
+  button { margin: .8rem .4rem 0 0; font-size: 1rem; padding: .5rem .9rem; }
+  #msg { position: fixed; left: 50%; transform: translateX(-50%); bottom: .8rem; max-width: 92%; padding: .5rem 1rem; border-radius: 1.2rem; color: #fff; background: #555; display: none; text-align: center; }
+  #msg.ok { background: var(--ok); } #msg.bad { background: var(--bad); }
+  .dot { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; background: #888; margin-right: .4rem; vertical-align: middle; }
+  small { opacity: .65; }
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<main>
+  <h1>Receiver setup</h1>
+  <h2>Afterburner connection</h2>
+  <div class="row"><label for="abLink">Connection method<span class="hint">How the receiver reaches the Afterburner</span></label><select id="abLink" data-key="abLink"><option value="wifi">WiFi (websocket)</option><option value="serial">Serial cable</option></select></div>
+  <div id="wsRows">
+  <div class="row"><label for="wsHost">Websocket address<span class="hint">Host name or IP of the Afterburner</span></label><input id="wsHost" data-key="wsHost" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  <div class="row"><label for="wsPort">Port<span class="hint">1 to 65535 (80 or 81 on the Afterburner)</span></label><input id="wsPort" data-key="wsPort" type="number" inputmode="numeric" min="1" max="65535" step="1"></div>
+  <div class="row"><label for="wsPath">Path<span class="hint">Starts with /</span></label><input id="wsPath" data-key="wsPath" type="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  <div class="row"><label for="holdoffS">Wait between attempts<span class="hint">5 to 300 seconds</span></label><input id="holdoffS" data-key="holdoffS" type="number" inputmode="numeric" min="5" max="300" step="1"><span class="unit">s</span></div>
+  <p><small>The Afterburner's WiFi: <b id="wifi">-</b>. The WiFi name and password are set in secrets.h when the receiver is built.</small></p>
+  </div>
+  <div id="serRows" style="display:none">
+  <div class="row"><label for="serBaud">Baud rate<span class="hint">Data format is 8N1, 3.3 V logic</span></label><select id="serBaud" data-key="serBaud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option><option>230400</option><option>460800</option><option>921600</option></select></div>
+  <p><small>Wiring: receiver GPIO <b id="serRx">-</b> (RX) to the Afterburner's TX, receiver GPIO <b id="serTx">-</b> (TX) to the Afterburner's RX, and a common ground. The pins are set in pins.h when the receiver is built. In serial mode the receiver does not join the Afterburner's WiFi.</small></p>
+  </div>
+  <h2>Display</h2>
+  <div class="row"><label for="oledSleepS">OLED switches off after<span class="hint">0 to 3600 seconds, 0 = stays on</span></label><input id="oledSleepS" data-key="oledSleepS" type="number" inputmode="numeric" min="0" max="3600" step="1"><span class="unit">s</span></div>
+  <h2>Radio</h2>
+  <div class="row"><label><span class="dot" id="dot"></span><span id="rl">-</span><span class="hint" id="radio">-</span></label></div>
+  <p><small>Frequency, spreading factor and power are changed from the sender's page (both ends together, with confirmation). Use Radio defaults only to put this receiver back on the built-in radio settings.</small></p>
+  <button id="bRadio">Radio defaults</button>
+  <button id="bDefaults">Restore defaults</button>
+  <button id="bLeave">Leave setup mode</button>
+  <p><small id="modeNote">Changes are saved as soon as you leave a field.</small></p>
+</main>
+<div id="msg"></div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var last = {}, timer = 0;
+  function say(t, tone) {
+    var m = $('msg'); m.textContent = t; m.className = tone || ''; m.style.display = 'block';
+    clearTimeout(timer); timer = setTimeout(function () { m.style.display = 'none'; }, 3500);
+  }
+  var RULES = {
+    wsHost: function (v) { return /^[A-Za-z0-9]([A-Za-z0-9.-]{0,37}[A-Za-z0-9])?$/.test(v) && v.indexOf('..') < 0 ? '' : 'Address: letters, digits, dots and dashes, up to 39 characters'; },
+    wsPort: function (v) { return /^[0-9]{1,5}$/.test(v) && +v >= 1 && +v <= 65535 ? '' : 'Port must be 1 to 65535'; },
+    wsPath: function (v) { return /^\/[A-Za-z0-9\/_.-]{0,30}$/.test(v) && v.indexOf('..') < 0 ? '' : 'Path must start with / (letters, digits and / _ . -)'; },
+    holdoffS: function (v) { return /^[0-9]{1,3}$/.test(v) && +v >= 5 && +v <= 300 ? '' : 'Wait must be 5 to 300 seconds'; },
+    abLink: function (v) { return v === 'wifi' || v === 'serial' ? '' : 'Connection method must be WiFi or serial'; },
+    serBaud: function (v) { return [9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600].indexOf(+v) >= 0 && /^[0-9]{4,6}$/.test(v) ? '' : 'Pick one of the listed baud rates'; },
+    oledSleepS: function (v) { return /^[0-9]{1,4}$/.test(v) && +v <= 3600 ? '' : 'OLED time must be 0 to 3600 seconds'; }
+  };
+  function show(s) {
+    last = s;
+    var setup = s.setup == 1;
+    $('banner').textContent = setup
+      ? 'Setup mode: the receiver is not connected to the Afterburner and does not pass commands on. Press the receiver button or select Leave setup mode to return to normal.'
+      : 'Normal mode: the receiver keeps running while you view or change settings.';
+    $('bLeave').textContent = setup ? 'Leave setup mode' : 'Restart receiver';
+    $('modeNote').textContent = setup
+      ? 'Changes are saved as soon as you leave a field. Leaving setup mode restarts the receiver.'
+      : 'Changes are saved as soon as you leave a field. Restart the receiver to apply a changed connection method.';
+    ['wsHost', 'wsPort', 'wsPath', 'holdoffS', 'oledSleepS', 'abLink', 'serBaud'].forEach(function (k) { if (document.activeElement !== $(k) && s[k] !== undefined) $(k).value = s[k]; });
+    var ser = s.abLink === 'serial';
+    $('wsRows').style.display = ser ? 'none' : '';
+    $('serRows').style.display = ser ? '' : 'none';
+    $('serRx').textContent = s.serRx !== undefined ? s.serRx : '-';
+    $('serTx').textContent = s.serTx !== undefined ? s.serTx : '-';
+    $('wifi').textContent = s.wifi || '-';
+    $('rl').textContent = s.rlText || '-';
+    $('dot').style.background = s.rlOk == 1 ? 'var(--ok)' : 'var(--bad)';
+    $('radio').textContent = 'SF' + s.sf + ', ' + s.bw + ' kHz, ' + s.freq + ' kHz, ' + s.power + ' dBm, coding 4/' + s.cr + ', longest frame ' + s.airtime + ' ms';
+  }
+  function post(path, body) {
+    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body || '' })
+      .then(function (r) { return r.json().catch(function () { return { ok: 0 }; }); });
+  }
+  function load() { return fetch('/api/state').then(function (r) { return r.json(); }).then(show).catch(function () { say('No answer from the receiver', 'bad'); }); }
+  function save(el) {
+    var k = el.dataset.key, v = el.value.trim(), err = RULES[k](v);
+    if (err) { say(err, 'bad'); el.value = last[k]; return; }
+    if (String(last[k]) === v) return;
+    post('/api/set', 'key=' + encodeURIComponent(k) + '&value=' + encodeURIComponent(v)).then(function (r) {
+      if (r && r.ok) { say('Saved', 'ok'); load(); } else { say('The receiver refused that value', 'bad'); el.value = last[k]; }
+    }).catch(function () { say('No answer from the receiver', 'bad'); });
+  }
+  ['wsHost', 'wsPort', 'wsPath', 'holdoffS', 'oledSleepS', 'abLink', 'serBaud'].forEach(function (k) { $(k).addEventListener('change', function () { save($(k)); }); });
+  $('bDefaults').onclick = function () {
+    if (!window.confirm('Restore the receiver settings to their built-in defaults?')) return;
+    post('/api/defaults').then(function () { say('Defaults restored', 'ok'); load(); });
+  };
+  $('bRadio').onclick = function () {
+    if (!window.confirm('Put this receiver back on the built-in radio settings? The sender must be on the same settings.')) return;
+    post('/api/radiodefaults').then(function () { say('Radio defaults restored', 'ok'); load(); });
+  };
+  $('bLeave').onclick = function () {
+    if (!window.confirm(last.setup == 1 ? 'Leave setup mode? The receiver restarts and goes back to work.' : 'Restart the receiver now?')) return;
+    post('/api/restart').then(function () { say('Restarting...', 'ok'); });
+  };
+  load();
+  setInterval(load, 5000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!-- ***** Link status page (added by slim_page.py) ***** -->
+<style>
+  #LinkPage { display: none; padding: 0.5rem 0.8rem 2rem; font-size: 1.05rem; text-align: left; }
+  #LinkPage h3 { margin: 1.1rem 0 0.4rem; font-size: 1.1rem; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.05em; }
+  #LinkPage .lnkrow, #LinkPage .lnkrow2 { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0; border-bottom: 1px solid rgba(128,128,128,0.25); }
+  #LinkPage .lnkdot { flex: 0 0 0.9rem; height: 0.9rem; border-radius: 50%; background: #888; }
+  #LinkPage .lnklabel { flex: 1 1 auto; }
+  #LinkPage .lnkval { flex: 0 1 auto; text-align: right; font-weight: bold; }
+  #LinkPage .lnkrow2 .lnklabel { opacity: 0.8; }
+  #LinkPage .lnkrow2 .lnkval { font-weight: normal; font-variant-numeric: tabular-nums; }
+  #LinkPage .lnkhint { font-size: 0.85rem; opacity: 0.6; margin-top: 0.6rem; }
+</style>
+<div id="LinkPage">
+  <h3>Connections</h3>
+  <div class="lnkrow"><span class="lnkdot" id="dotPage"></span><span class="lnklabel">Page &#8644; sender</span><span class="lnkval" id="valPage">-</span></div>
+  <div class="lnkrow"><span class="lnkdot" id="dotLoRa"></span><span class="lnklabel">Sender &#8644; receiver (LoRa)</span><span class="lnkval" id="valLoRa">-</span></div>
+  <div class="lnkrow"><span class="lnkdot" id="dotWifi"></span><span class="lnklabel">Receiver &#8644; Afterburner WiFi</span><span class="lnkval" id="valWifi">-</span></div>
+  <div class="lnkrow"><span class="lnkdot" id="dotAB"></span><span class="lnklabel">Receiver &#8644; Afterburner websocket</span><span class="lnkval" id="valAB">-</span></div>
+  <div class="lnkrow"><span class="lnkdot" id="dotHeater"></span><span class="lnklabel">Heater data</span><span class="lnkval" id="valHeater">-</span></div>
+  <h3>LoRa settings</h3>
+  <div class="lnkrow2"><span class="lnklabel">Spreading factor</span><span class="lnkval" id="valSF">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Bandwidth</span><span class="lnkval" id="valBW">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Frequency</span><span class="lnkval" id="valFreq">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Transmit power</span><span class="lnkval" id="valPower">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Coding rate</span><span class="lnkval" id="valCR">-</span></div>
+  <h3>Signal and counters</h3>
+  <div class="lnkrow2"><span class="lnklabel">Last frame</span><span class="lnkval" id="valAge">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Signal strength (RSSI)</span><span class="lnkval" id="valRSSI">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Signal to noise (SNR)</span><span class="lnkval" id="valSNR">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Frames received</span><span class="lnkval" id="valFrames">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Rejected (bad key or address)</span><span class="lnkval" id="valBad">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Dropped (duplicate or stale)</span><span class="lnkval" id="valDropped">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Counter resyncs</span><span class="lnkval" id="valResyncs">-</span></div>
+  <h3>This page</h3>
+  <div class="lnkrow2"><span class="lnklabel">Sender address</span><span class="lnkval" id="valHost">-</span></div>
+  <div class="lnkrow2"><span class="lnklabel">Websocket path</span><span class="lnkval" id="valPath">-</span></div>
+  <div class="lnkhint">Sender settings are on the Settings page.</div>
+</div>
+<!-- ***** END INCLUDE ***** -->

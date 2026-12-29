@@ -1,0 +1,7 @@
+{
+  "name": "ab_ui",
+  "version": "0.1.0",
+  "description": "Sender user interface logic (buttons, screens, wake page model, LED state, events log, phone clock), hardware independent",
+  "platforms": "*",
+  "frameworks": "*"
+}

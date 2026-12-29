@@ -1,0 +1,7 @@
+{
+  "name": "ab_bridge",
+  "version": "0.1.0",
+  "description": "Afterburner JSON scanner and state/rules engine for the LoRa bridge (hardware independent)",
+  "platforms": "*",
+  "frameworks": "*"
+}

@@ -1,0 +1,58 @@
+<!-- ***** Settings page (added by slim_page.py) ***** -->
+<style>
+  #SettingsPage { display: none; padding: 0.5rem 0.8rem 2rem; font-size: 1.05rem; text-align: left; }
+  #SettingsPage h3 { margin: 1.1rem 0 0.4rem; font-size: 1.1rem; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.05em; }
+  #SettingsPage .setrow, #SettingsPage .rlrow { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid rgba(128,128,128,0.25); }
+  #SettingsPage .setlabel { flex: 1 1 auto; }
+  #SettingsPage .sethint { display: block; font-size: 0.8rem; opacity: 0.6; }
+  #SettingsPage input[type=number] { flex: 0 0 5.5rem; width: 5.5rem; font-size: 1.1rem; padding: 0.3rem; text-align: right; }
+  #SettingsPage input[type=checkbox] { flex: 0 0 auto; width: 1.4rem; height: 1.4rem; }
+  #SettingsPage .setunit { flex: 0 0 2.2rem; opacity: 0.7; }
+  #SettingsPage .rlrow .lnklabel { flex: 1 1 auto; opacity: 0.8; }
+  #SettingsPage .rlrow .rlval { flex: 0 1 auto; text-align: right; font-variant-numeric: tabular-nums; }
+  #SettingsPage .rldot { flex: 0 0 0.9rem; height: 0.9rem; border-radius: 50%; background: #888; }
+  #SettingsPage select { flex: 0 0 6.5rem; font-size: 1.1rem; padding: 0.3rem; }
+  #SettingsPage .rcstatus { margin-top: 0.6rem; padding: 0.5rem 0.7rem; border-radius: 0.5rem; background: rgba(128,128,128,0.15); display: none; }
+  #SettingsPage .rcstatus.bad { background: rgba(211,51,51,0.2); }
+  #SettingsPage .rcstatus.ok { background: rgba(46,158,68,0.2); }
+  #SettingsPage button { margin-top: 1rem; font-size: 1.05rem; padding: 0.5rem 1rem; }
+  #SettingsPage .logrow { display: flex; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px solid rgba(128,128,128,0.2); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  #SettingsPage .logrow .lt { flex: 0 0 4rem; opacity: 0.6; }
+  #SettingsPage .logrow .lw { flex: 1 1 auto; }
+  #SettingsPage .logrow .lr { flex: 0 0 auto; text-align: right; }
+  #SettingsPage .logrow .bad { color: #d33; }
+  #SettingsPage .lnkhint { font-size: 0.85rem; opacity: 0.6; margin-top: 0.6rem; }
+</style>
+<div id="SettingsPage">
+  <h3>Sleep and display</h3>
+  <div class="setrow"><label class="setlabel" for="inSetSessionS">Stay awake after the last press<span class="sethint">Then the sender goes to deep sleep, 10 to 600 s</span></label><input id="inSetSessionS" data-key="SetSessionS" type="number" inputmode="numeric" min="10" max="600" step="1" onchange="settingChanged(this)"><span class="setunit">s</span></div>
+  <div class="setrow"><label class="setlabel" for="inSetApIdleMin">Access point switches itself off after<span class="sethint">With no page connected. 0 = never, 0 to 120 min</span></label><input id="inSetApIdleMin" data-key="SetApIdleMin" type="number" inputmode="numeric" min="0" max="120" step="1" onchange="settingChanged(this)"><span class="setunit">min</span></div>
+  <div class="setrow"><label class="setlabel" for="inSetLedPct">LED brightness<span class="sethint">0 = LED off, 0 to 100 %</span></label><input id="inSetLedPct" data-key="SetLedPct" type="number" inputmode="numeric" min="0" max="100" step="1" onchange="settingChanged(this)"><span class="setunit">%</span></div>
+  <h3>Buttons</h3>
+  <div class="setrow"><label class="setlabel" for="inSetLongPressMs">Long press<span class="sethint">For the long-press actions on the sender, 800 to 3000 ms</span></label><input id="inSetLongPressMs" data-key="SetLongPressMs" type="number" inputmode="numeric" min="800" max="3000" step="1" onchange="settingChanged(this)"><span class="setunit">ms</span></div>
+  <div class="setrow"><label class="setlabel" for="inSetConfirmS">Start/stop: second press within<span class="sethint">Otherwise the prompt is cancelled, 2 to 15 s</span></label><input id="inSetConfirmS" data-key="SetConfirmS" type="number" inputmode="numeric" min="2" max="15" step="1" onchange="settingChanged(this)"><span class="setunit">s</span></div>
+  <h3>Commands log</h3>
+  <div class="setrow"><label class="setlabel" for="inSetEventLog">Keep a log of commands<span class="sethint">Shown on the sender's display</span></label><input id="inSetEventLog" data-key="SetEventLog" type="checkbox" onchange="settingChanged(this)"></div>
+  <div id="logList"></div>
+  <div class="lnkhint" id="logHint">Times are seconds after the sender woke. The last 25 are kept; the log restarts when the sender loses power.</div>
+  <h3>Radio</h3>
+  <div class="setrow"><label class="setlabel" for="inRadioSF">Spreading factor<span class="sethint">Higher = longer range but slower, 7 to 12</span></label><select id="inRadioSF" oninput="radioDraftChanged()"><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+  <div class="setrow"><label class="setlabel" for="inRadioBW">Bandwidth<span class="sethint">125 or 250 kHz</span></label><select id="inRadioBW" oninput="radioDraftChanged()"><option value="125">125 kHz</option><option value="250">250 kHz</option></select></div>
+  <div class="setrow"><label class="setlabel" for="inRadioPower">Power<span class="sethint">2 to 17 dBm</span></label><input id="inRadioPower" type="number" inputmode="numeric" min="2" max="17" step="1" oninput="radioDraftChanged()"><span class="setunit">dBm</span></div>
+  <div class="setrow"><label class="setlabel" for="inRadioFreq">Frequency<span class="sethint">869400 to 869650 kHz (the whole channel must fit)</span></label><input id="inRadioFreq" type="number" inputmode="numeric" min="869400" max="869650" step="1" oninput="radioDraftChanged()"><span class="setunit">kHz</span></div>
+  <div class="setrow"><label class="setlabel" for="inRadioCR">Coding rate<span class="sethint">4/5 is fastest, 4/8 most robust</span></label><select id="inRadioCR" oninput="radioDraftChanged()"><option value="5">4/5</option><option value="6">4/6</option><option value="7">4/7</option><option value="8">4/8</option></select></div>
+  <div class="rlrow"><span class="rldot" id="rcDot"></span><span class="lnklabel">These settings</span><span class="rlval" id="rcCheck">-</span></div>
+  <div class="rcstatus" id="rcStatus"></div>
+  <button id="rcBoth" onclick="radioApply(1)">Change on both ends</button>
+  <button id="rcLocal" onclick="radioApply(2)">This sender only</button>
+  <button id="rcDefaults" onclick="radioDefaults()">Radio defaults</button>
+  <div class="lnkhint">"Change on both ends" asks the receiver, switches both after a few seconds and only keeps the new settings when the receiver confirms; otherwise both go back by themselves. The sender stays awake for about 40 seconds (up to a minute at the slowest settings) and heater controls are paused. "This sender only" is for recovery when the two ends differ. The receiver needs this version of its firmware.</div>
+  <h3>Radio limits (UK)</h3>
+  <div class="rlrow"><span class="rldot" id="rlDot"></span><span class="lnklabel">Current radio settings</span><span class="rlval" id="rlText">-</span></div>
+  <div class="rlrow"><span class="lnklabel">Allowed here</span><span class="rlval">869.4 to 869.65 MHz, 500 mW e.r.p., 10 % duty</span></div>
+  <div class="rlrow"><span class="lnklabel">Longest frame on air</span><span class="rlval" id="rlAir">-</span></div>
+  <div class="rlrow"><span class="lnklabel">Frames per hour the law allows</span><span class="rlval" id="rlFrames">-</span></div>
+  <button onclick="restoreDefaults()">Restore defaults</button>
+  <div class="lnkhint">Changes are saved in the sender straight away. Frequency, spreading factor and power cannot be changed from this page yet. Limits follow Ofcom IR 2030 (April 2021 edition); check Ofcom for later changes.</div>
+</div>
+<!-- ***** END INCLUDE ***** -->

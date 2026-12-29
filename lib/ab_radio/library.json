@@ -1,0 +1,7 @@
+{
+  "name": "ab_radio",
+  "version": "0.1.0",
+  "description": "LoRa airtime and UK licence-exempt limits check (IR 2030, 869.4-869.65 MHz), hardware independent",
+  "platforms": "*",
+  "frameworks": "*"
+}

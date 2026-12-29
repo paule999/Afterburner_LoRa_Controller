@@ -1,0 +1,46 @@
+diff -ru -x .git prev2/src/rx_live.cpp proj/src/rx_live.cpp
+--- prev2/src/rx_live.cpp	2026-12-05 21:18:09.794795814 +0000
++++ proj/src/rx_live.cpp	2026-12-05 21:18:09.836585510 +0000
+@@ -472,10 +472,10 @@
+     lastDownLogMs = now;
+     Serial.printf("[AB] link down: WiFi %s, websocket %s\n", wifiOk ? "up" : "DOWN", wsStarted ? "reconnecting" : "not started yet");
+   }
+-  if (wsUp && (!table.haveConfig() || !table.haveA()) && refreshTries < 3 && (int32_t)(now - nextRefreshMs) >= 0) {
++  if (wsUp && (!table.haveConfig() || !table.haveA()) && (int32_t)(now - nextRefreshMs) >= 0) {
+     ws.sendTXT("{\"Refresh\":1}");
+-    refreshTries++;
+-    nextRefreshMs = now + 10000;
++    if (refreshTries < 255) refreshTries++;
++    nextRefreshMs = now + (refreshTries < 3 ? 10000UL : 60000UL);      // 3 quick tries, then one a minute until the heater has given us everything
+     Serial.println("[AB] asked for a refresh");
+   }
+ }
+@@ -537,10 +537,10 @@
+                   serBytes == 0 ? " - nothing on the wire: check wiring, common ground, RX/TX not swapped, heater powered" :
+                   serScan.frames() == 0 ? " - bytes but no JSON: check baud rate, or press x to see the raw bytes" : "");
+   }
+-  if (serUp && (!table.haveConfig() || !table.haveA()) && refreshTries < 3 && (int32_t)(now - nextRefreshMs) >= 0) {
++  if (serUp && (!table.haveConfig() || !table.haveA()) && (int32_t)(now - nextRefreshMs) >= 0) {
+     abRequestRefresh();
+-    refreshTries++;
+-    nextRefreshMs = now + 10000;
++    if (refreshTries < 255) refreshTries++;
++    nextRefreshMs = now + (refreshTries < 3 ? 10000UL : 60000UL);      // 3 quick tries, then one a minute until the heater has given us everything
+     Serial.println("[AB] asked for a refresh");
+   }
+ }
+@@ -652,7 +652,13 @@
+       uint8_t m;
+       if (!ab::unpackU8(f.payload, f.len, m)) break;
+       Serial.printf("[RX] state request (mask %u)\n", m);
+-      if (m & 1) table.requestConfig();
++      if (m & 1) {
++        table.requestConfig();
++        if (!table.haveConfig()) {                                       // can't answer yet: the heater hasn't sent all its settings, so ask it again
++          nextRefreshMs = millis();
++          Serial.println("[RX] config requested but not complete yet: asking the Afterburner again");
++        }
++      }
+       if (m & 2) table.requestStatus();
+       break;
+     }

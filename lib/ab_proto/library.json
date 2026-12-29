@@ -1,0 +1,8 @@
+{
+  "name": "ab_proto",
+  "version": "0.1.0",
+  "dependencies": {"ab_radio": "*"},
+  "description": "Afterburner LoRa wire protocol v1: framing, HMAC, replay protection, retries",
+  "platforms": "*",
+  "frameworks": "*"
+}

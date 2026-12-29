@@ -1,0 +1,1 @@
+[{"RunState":5,"RunString":"Running","ErrorState":1,"ErrorString":"E-00: OK","TempCurrent":11.8,"Temp1Current":11.8,"TempDesired":17.5,"FuelAlarm":0,"FrostRun":0,"InputVoltage":13.7,"FanRPM":2400,"PumpActual":2.2,"TempBody":95,"Thermostat":1,"TempMode":0,"ThermMin":3.0,"ThermMax":34.5,"ThermStep":1,"TempMin":8,"TempMax":35,"LowVoltCutout":11.5,"SysVer":"1.2.3"}]
