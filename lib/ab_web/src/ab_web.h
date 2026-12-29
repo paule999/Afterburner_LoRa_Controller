@@ -12,8 +12,7 @@
 
 namespace ab {
 
-const char* runString(uint8_t runState);      // table from JSON2.md; unknown values give "Unknown"
-const char* errorString(uint8_t errorState);
+// runString()/errorString() are declared in ab_ui.h (included above) and defined in lib/ab_ui.
 
 struct WebCmd {
   enum Kind : uint8_t { None, Run, Temp, Local, Blocked, Time, Setting, LogReq, Radio };

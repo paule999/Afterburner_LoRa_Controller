@@ -11,6 +11,11 @@
 
 namespace ab {
 
+// Text tables from the Afterburner JSON documentation (docs/JSON2.md), shared by
+// the OLED wake page (here) and the web page (lib/ab_web). Unknown values give "Unknown".
+const char* runString(uint8_t runState);
+const char* errorString(uint8_t errorState);
+
 enum Btn : uint8_t { BTN_ENTER = 0, BTN_UP = 1, BTN_DOWN = 2, BTN_COUNT = 3 };
 
 // ---------------------------------------------------------------- buttons
