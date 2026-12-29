@@ -76,6 +76,7 @@ static HardwareSerial& abSer = Serial1;                  // UART to the Afterbur
 // ---------- state ----------
 static volatile bool radioEvent = false;
 static bool transmitting = false;
+static uint32_t txStartMs = 0, txTimeoutMs = 0;      // recovery if the 'transmit done' interrupt never comes
 static uint32_t badFrames = 0, replayDrops = 0;
 static ab::TxCounter txCtr;
 static ab::SyncServer syncSrv;
@@ -274,12 +275,21 @@ static void radioCfgLoop(uint32_t now) {
 }
 
 static void pumpTx() {
+  if (transmitting && (uint32_t)(millis() - txStartMs) > txTimeoutMs) {
+    Serial.println("# transmit timed out: back to receive");
+    radio.finishTransmit();
+    transmitting = false;
+    radio.startReceive();
+  }
   if (transmitting || qCount == 0) return;
   Out& o = outQ[qHead];
   int st = radio.startTransmit(o.buf, o.len);
   if (st == RADIOLIB_ERR_NONE) {
     transmitting = true;
-    addAirtime((uint32_t)radio.getTimeOnAir(o.len));
+    uint32_t airUs = (uint32_t)radio.getTimeOnAir(o.len);
+    txStartMs = millis();
+    txTimeoutMs = 2 * (airUs / 1000) + 1000;            // follows the radio settings
+    addAirtime(airUs);
   } else {
     Serial.printf("# startTransmit failed: %d\n", st);
     radio.startReceive();
@@ -622,7 +632,9 @@ static void onFrame(const ab::Frame& f) {
     uint8_t res = 0;
     ab::Cmd c;
     ab::CmdReceiver::Outcome o = cmdRx.onCmd(f, table.limits(), res, c);
-    if ((o == ab::CmdReceiver::Apply || o == ab::CmdReceiver::Reject) && (f.ctr & 15) == 0) prefs.putUShort("peerlast", f.ctr);
+    // Saved on EVERY new command, before it is forwarded, so a recorded one stays dead after a power cut.
+    // guard().last(), not f.ctr: a late command must not move the stored counter backwards.
+    if (o == ab::CmdReceiver::Apply || o == ab::CmdReceiver::Reject) prefs.putUShort("peerlast", cmdRx.guard().last());
     switch (o) {
       case ab::CmdReceiver::Drop:
         replayDrops++;

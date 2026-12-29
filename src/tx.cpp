@@ -56,6 +56,7 @@ static ab::RadioParams defaultRadio() {
 // ---------- shared state ----------
 static volatile bool radioEvent = false;
 static bool transmitting = false;
+static uint32_t txStartMs = 0, txTimeoutMs = 0;      // recovery if the 'transmit done' interrupt never comes
 static uint32_t badFrames = 0, replayDrops = 0;
 static uint32_t lastRxMs = 0;
 static bool anyRx = false;
@@ -113,12 +114,21 @@ static uint16_t sendNew(ab::Frame& f) {
 static void IRAM_ATTR onRadioEvent() { radioEvent = true; }
 
 static void pumpTx() {
+  if (transmitting && (uint32_t)(millis() - txStartMs) > txTimeoutMs) {
+    Serial.println("# transmit timed out: back to receive");
+    radio.finishTransmit(); oled.initDisplay(); oled.setPowerSave(0);
+    transmitting = false;
+    radio.startReceive();
+  }
   if (transmitting || qCount == 0) return;
   Out& o = outQ[qHead];
   int st = radio.startTransmit(o.buf, o.len);
   if (st == RADIOLIB_ERR_NONE) {
     transmitting = true;
-    addAirtime((uint32_t)radio.getTimeOnAir(o.len));
+    uint32_t airUs = (uint32_t)radio.getTimeOnAir(o.len);
+    txStartMs = millis();
+    txTimeoutMs = 2 * (airUs / 1000) + 1000;            // follows the radio settings
+    addAirtime(airUs);
   } else {
     Serial.printf("# startTransmit failed: %d\n", st);
     radio.startReceive();

@@ -4,6 +4,7 @@ namespace ab {
 
 // ---------- validation ----------
 uint8_t validateCmd(uint8_t cmdId, int16_t& value, const Limits& lim) {
+  if (cmdId == CMD_RUNSTATE && value == 0) return lim.linkUp ? ACK_OK : ACK_AB_DOWN;   // STOP never waits for the config
   if (!lim.valid) return ACK_AB_DOWN;
   if (cmdId == CMD_RUNSTATE) return (value == 0 || value == 1) ? ACK_OK : ACK_REJECTED;
   if (cmdId == CMD_TEMPDESIRED) {

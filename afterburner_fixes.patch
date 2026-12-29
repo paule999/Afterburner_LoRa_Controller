@@ -1,0 +1,117 @@
+diff --git a/lib/ab_bridge/src/ab_state.cpp b/lib/ab_bridge/src/ab_state.cpp
+index f253ad4..6ae30d9 100644
+--- a/lib/ab_bridge/src/ab_state.cpp
++++ b/lib/ab_bridge/src/ab_state.cpp
+@@ -258,6 +258,7 @@ void StateTable::fillConfig(ab::Config& c) const {
+ 
+ Limits StateTable::limits() const {
+   Limits l;
++  l.linkUp = abUp_;
+   l.valid = abUp_ && haveConfig();
+   l.thermostat = cfg_.thermostat != 0;
+   const bool any = haveThermPair() || haveTempPair();
+diff --git a/lib/ab_proto/src/ab_session.cpp b/lib/ab_proto/src/ab_session.cpp
+index e8ee2bb..ec3ced9 100644
+--- a/lib/ab_proto/src/ab_session.cpp
++++ b/lib/ab_proto/src/ab_session.cpp
+@@ -4,6 +4,7 @@ namespace ab {
+ 
+ // ---------- validation ----------
+ uint8_t validateCmd(uint8_t cmdId, int16_t& value, const Limits& lim) {
++  if (cmdId == CMD_RUNSTATE && value == 0) return lim.linkUp ? ACK_OK : ACK_AB_DOWN;   // STOP never waits for the config
+   if (!lim.valid) return ACK_AB_DOWN;
+   if (cmdId == CMD_RUNSTATE) return (value == 0 || value == 1) ? ACK_OK : ACK_REJECTED;
+   if (cmdId == CMD_TEMPDESIRED) {
+diff --git a/lib/ab_proto/src/ab_session.h b/lib/ab_proto/src/ab_session.h
+index 5ca8237..9e53399 100644
+--- a/lib/ab_proto/src/ab_session.h
++++ b/lib/ab_proto/src/ab_session.h
+@@ -58,6 +58,7 @@ class TxCounter {
+ 
+ // ---------- command validation (RX side) ----------
+ struct Limits {
++  bool linkUp = false;          // the Afterburner link is up: all that STOP needs
+   bool valid = false;           // false until the Afterburner config has been read
+   bool thermostat = true;       // thermostat mode (TempDesired is degrees C) vs fixed-Hz mode
+   int16_t thermMin10 = 0, thermMax10 = 0;
+diff --git a/src/rx.cpp b/src/rx.cpp
+index 108b126..3d1e76f 100644
+--- a/src/rx.cpp
++++ b/src/rx.cpp
+@@ -76,6 +76,7 @@ static HardwareSerial& abSer = Serial1;                  // UART to the Afterbur
+ // ---------- state ----------
+ static volatile bool radioEvent = false;
+ static bool transmitting = false;
++static uint32_t txStartMs = 0, txTimeoutMs = 0;      // recovery if the 'transmit done' interrupt never comes
+ static uint32_t badFrames = 0, replayDrops = 0;
+ static ab::TxCounter txCtr;
+ static ab::SyncServer syncSrv;
+@@ -274,12 +275,21 @@ static void radioCfgLoop(uint32_t now) {
+ }
+ 
+ static void pumpTx() {
++  if (transmitting && (uint32_t)(millis() - txStartMs) > txTimeoutMs) {
++    Serial.println("# transmit timed out: back to receive");
++    radio.finishTransmit();
++    transmitting = false;
++    radio.startReceive();
++  }
+   if (transmitting || qCount == 0) return;
+   Out& o = outQ[qHead];
+   int st = radio.startTransmit(o.buf, o.len);
+   if (st == RADIOLIB_ERR_NONE) {
+     transmitting = true;
+-    addAirtime((uint32_t)radio.getTimeOnAir(o.len));
++    uint32_t airUs = (uint32_t)radio.getTimeOnAir(o.len);
++    txStartMs = millis();
++    txTimeoutMs = 2 * (airUs / 1000) + 1000;            // follows the radio settings
++    addAirtime(airUs);
+   } else {
+     Serial.printf("# startTransmit failed: %d\n", st);
+     radio.startReceive();
+@@ -622,7 +632,9 @@ static void onFrame(const ab::Frame& f) {
+     uint8_t res = 0;
+     ab::Cmd c;
+     ab::CmdReceiver::Outcome o = cmdRx.onCmd(f, table.limits(), res, c);
+-    if ((o == ab::CmdReceiver::Apply || o == ab::CmdReceiver::Reject) && (f.ctr & 15) == 0) prefs.putUShort("peerlast", f.ctr);
++    // Saved on EVERY new command, before it is forwarded, so a recorded one stays dead after a power cut.
++    // guard().last(), not f.ctr: a late command must not move the stored counter backwards.
++    if (o == ab::CmdReceiver::Apply || o == ab::CmdReceiver::Reject) prefs.putUShort("peerlast", cmdRx.guard().last());
+     switch (o) {
+       case ab::CmdReceiver::Drop:
+         replayDrops++;
+diff --git a/src/tx.cpp b/src/tx.cpp
+index 0178d0a..4f37ab9 100644
+--- a/src/tx.cpp
++++ b/src/tx.cpp
+@@ -56,6 +56,7 @@ static ab::RadioParams defaultRadio() {
+ // ---------- shared state ----------
+ static volatile bool radioEvent = false;
+ static bool transmitting = false;
++static uint32_t txStartMs = 0, txTimeoutMs = 0;      // recovery if the 'transmit done' interrupt never comes
+ static uint32_t badFrames = 0, replayDrops = 0;
+ static uint32_t lastRxMs = 0;
+ static bool anyRx = false;
+@@ -113,12 +114,21 @@ static uint16_t sendNew(ab::Frame& f) {
+ static void IRAM_ATTR onRadioEvent() { radioEvent = true; }
+ 
+ static void pumpTx() {
++  if (transmitting && (uint32_t)(millis() - txStartMs) > txTimeoutMs) {
++    Serial.println("# transmit timed out: back to receive");
++    radio.finishTransmit(); oled.initDisplay(); oled.setPowerSave(0);
++    transmitting = false;
++    radio.startReceive();
++  }
+   if (transmitting || qCount == 0) return;
+   Out& o = outQ[qHead];
+   int st = radio.startTransmit(o.buf, o.len);
+   if (st == RADIOLIB_ERR_NONE) {
+     transmitting = true;
+-    addAirtime((uint32_t)radio.getTimeOnAir(o.len));
++    uint32_t airUs = (uint32_t)radio.getTimeOnAir(o.len);
++    txStartMs = millis();
++    txTimeoutMs = 2 * (airUs / 1000) + 1000;            // follows the radio settings
++    addAirtime(airUs);
+   } else {
+     Serial.printf("# startTransmit failed: %d\n", st);
+     radio.startReceive();

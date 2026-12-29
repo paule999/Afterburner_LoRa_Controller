@@ -258,6 +258,7 @@ void StateTable::fillConfig(ab::Config& c) const {
 
 Limits StateTable::limits() const {
   Limits l;
+  l.linkUp = abUp_;
   l.valid = abUp_ && haveConfig();
   l.thermostat = cfg_.thermostat != 0;
   const bool any = haveThermPair() || haveTempPair();

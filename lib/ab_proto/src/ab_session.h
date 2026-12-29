@@ -58,6 +58,7 @@ class TxCounter {
 
 // ---------- command validation (RX side) ----------
 struct Limits {
+  bool linkUp = false;          // the Afterburner link is up: all that STOP needs
   bool valid = false;           // false until the Afterburner config has been read
   bool thermostat = true;       // thermostat mode (TempDesired is degrees C) vs fixed-Hz mode
   int16_t thermMin10 = 0, thermMax10 = 0;
