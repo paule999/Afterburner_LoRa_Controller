@@ -1,4 +1,4 @@
-// Afterburner LoRa Controller - receiver (RX) node firmware (PlatformIO env: rx_live).
+// Afterburner LoRa Controller - receiver (RX) node firmware (PlatformIO env: RX).
 //
 // ESP32-S3 + SX1276 LoRa radio + SSD1306 OLED. Sits with the heater and reaches
 // the Afterburner either over its WiFi (websocket) or over a serial cable to its
@@ -911,7 +911,7 @@ static void sendState() {
   const ab::RadioParams& r = liveRadio;
   bool allowed = ab::radioAllowed(r);
   const char* txt = allowed ? ab::limitText(ab::LimitResult::Ok) : (ab::checkLimits(r) != ab::LimitResult::Ok ? ab::limitText(ab::checkLimits(r)) : "Not supported by this module");
-  snprintf(b, sizeof b, "{\"fw\":\"rx_live\",\"setup\":%u,\"wifi\":\"%s\",%s,\"sf\":%u,\"bw\":%lu,\"freq\":%lu,\"power\":%d,\"cr\":%u,\"rlOk\":%u,\"rlText\":\"%s\",\"airtime\":%lu,\"clients\":%d,\"serRx\":%d,\"serTx\":%d}",
+  snprintf(b, sizeof b, "{\"fw\":\"RX\",\"setup\":%u,\"wifi\":\"%s\",%s,\"sf\":%u,\"bw\":%lu,\"freq\":%lu,\"power\":%d,\"cr\":%u,\"rlOk\":%u,\"rlText\":\"%s\",\"airtime\":%lu,\"clients\":%d,\"serRx\":%d,\"serTx\":%d}",
            setupMode ? 1u : 0u, wifi, fields, r.sf, (unsigned long)(r.bwHz / 1000), (unsigned long)(r.freqHz / 1000), r.powerDbm, r.cr, allowed ? 1u : 0u, txt,
            (unsigned long)ab::airtimeMs(r.sf, r.bwHz, r.cr, (uint8_t)ab::AB_MAX_FRAME), (int)WiFi.softAPgetStationNum(), PIN_AB_RX, PIN_AB_TX);
   httpd.send(200, "application/json", b);
@@ -1010,7 +1010,7 @@ void setup() {
     WiFi.begin(AB_WIFI_SSID, AB_WIFI_PASS);
   }
 
-  Serial.printf("# role=RX LIVE sf=%d bw=%lu freq=%lu Hz power=%d dBm counter starts at %u; Afterburner link: %s\n", curRadio.sf, (unsigned long)curRadio.bwHz, (unsigned long)curRadio.freqHz,
+  Serial.printf("# role=RX sf=%d bw=%lu freq=%lu Hz power=%d dBm counter starts at %u; Afterburner link: %s\n", curRadio.sf, (unsigned long)curRadio.bwHz, (unsigned long)curRadio.freqHz,
                 curRadio.powerDbm, txCtr.value(), setupMode ? "none (setup mode)" : useSerial() ? "serial cable" : "WiFi websocket");
   if (!setupMode && !useSerial()) Serial.printf("# joining WiFi \"%s\"\n", AB_WIFI_SSID);
   Serial.println("# keys: v verbose Afterburner frames | x raw serial bytes | s force snapshot | c resend config | z forget sender counter | D radio defaults (then restart) | R clean restart");

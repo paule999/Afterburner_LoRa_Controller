@@ -10,7 +10,7 @@
 static const uint8_t AB_KEY[16] = { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
                                     0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };  // PLACEHOLDER - replace me!
 
-// --- Receiver node (rx_live): connecting TO the Afterburner ---
+// --- Receiver node (RX): connecting TO the Afterburner ---
 
 // The Afterburner's WiFi network (needed for the websocket link method;
 // leave as-is if you use the serial cable method instead).
@@ -28,7 +28,7 @@ static const uint8_t AB_KEY[16] = { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x
 #define RX_AP_PASS "your-receiver-ap-password"
 #endif
 
-// --- Sender node (tx_ui): its own access point, joined by your phone ---
+// --- Sender node (TX): its own access point, joined by your phone ---
 
 // At least 8 characters. The control page is at http://192.168.5.1/ .
 #ifndef TX_AP_SSID

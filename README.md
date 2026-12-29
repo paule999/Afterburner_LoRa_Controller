@@ -106,7 +106,7 @@ or the `pio` CLI) and Python 3. No host C++ compiler is needed.
 2. Flash the receiver:
 
    ```sh
-   pio run -e rx_live -t upload --upload-port <rx serial port>
+   pio run -e RX -t upload --upload-port <rx serial port>
    ```
 
 3. Package and flash the sender's web page, then its firmware
@@ -115,8 +115,8 @@ or the `pio` CLI) and Python 3. No host C++ compiler is needed.
 
    ```sh
    python3 tools/pack_page.py page/index.html
-   pio run -e tx_ui -t uploadfs --upload-port <tx serial port>
-   pio run -e tx_ui -t upload --upload-port <tx serial port>
+   pio run -e TX -t uploadfs --upload-port <tx serial port>
+   pio run -e TX -t upload --upload-port <tx serial port>
    ```
 
 4. Watch either node on USB serial (115200 baud):
@@ -125,7 +125,7 @@ or the `pio` CLI) and Python 3. No host C++ compiler is needed.
    pio device monitor -p <serial port>
    ```
 
-To just compile without flashing: `pio run -e rx_live` / `pio run -e tx_ui`.
+To just compile without flashing: `pio run -e RX` / `pio run -e TX`.
 
 ## Using it
 
@@ -209,7 +209,7 @@ Three files are **generated** — don't edit them by hand:
 |---|---|---|
 | `page/index.html` | `page/index.original.html` + `tools/slim_page.py` (+ `slim_page.js`, `link_page.html`, `settings_page.html`) | `python3 tools/slim_page.py page/index.original.html page/index.html` |
 | `data/index.html.gz` | `page/index.html` | `python3 tools/pack_page.py page/index.html` (git-ignored; re-upload with `uploadfs`) |
-| `src/rx_setup_page.h` | `tools/rx_setup_page.html` | `python3 tools/embed_rx_page.py` (then rebuild `rx_live`) |
+| `src/rx_setup_page.h` | `tools/rx_setup_page.html` | `python3 tools/embed_rx_page.py` (then rebuild `RX`) |
 
 `page/index.html` is the slimmed sender page built from the upstream
 Afterburner web UI (`page/index.original.html`, kept untouched as the
@@ -221,8 +221,8 @@ protocol itself is documented in [docs/JSON2.md](docs/JSON2.md).
 
 | Path | What |
 |---|---|
-| `src/rx_live.cpp` | Receiver firmware (`rx_live` env): Afterburner websocket/serial bridge over LoRa |
-| `src/tx_ui.cpp` | Sender firmware (`tx_ui` env): buttons/OLED/LED/deep sleep, LoRa command sender, web-page glue |
+| `src/rx.cpp` | Receiver firmware (`RX` env): Afterburner websocket/serial bridge over LoRa |
+| `src/tx.cpp` | Sender firmware (`TX` env): buttons/OLED/LED/deep sleep, LoRa command sender, web-page glue |
 | `src/web_tx.h` | Sender WiFi access point + page serving + websocket plumbing |
 | `src/rx_setup_page.h` | Receiver setup page (generated, see above) |
 | `include/` | `config.h` (radio/protocol settings), `pins.h` / `pins_tx.h` / `pins_rx.h` (wiring), `secrets.example.h` |
@@ -242,7 +242,7 @@ passed in); only `src/` touches Arduino hardware.
 ## Troubleshooting
 
 - **No page on the sender** (`[WEB] no page in LittleFS` on serial):
-  run `tools/pack_page.py` and `pio run -e tx_ui -t uploadfs`, then check
+  run `tools/pack_page.py` and `pio run -e TX -t uploadfs`, then check
   the AP is on (double-tap ENTER) and browse to <http://192.168.5.1/>.
 - **Sender says link lost but the receiver is clearly alive:** see known
   limitation 1 below — if the receiver has never received a complete

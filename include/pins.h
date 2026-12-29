@@ -1,7 +1,7 @@
 #pragma once
 // Picks the pin map for the node being built. Edit the per-role files, not this one:
-//   include/pins_tx.h   sender hardware   (env tx_ui   -> -DROLE_TX)
-//   include/pins_rx.h   receiver hardware (env rx_live -> -DROLE_RX)
+//   include/pins_tx.h   sender hardware   (env TX    -> -DROLE_TX)
+//   include/pins_rx.h   receiver hardware (env RX    -> -DROLE_RX)
 //
 // When the new RX hardware uses the same wiring as the TX node, replace the RX branch's
 // include with "pins_tx.h" (and delete pins_rx.h).

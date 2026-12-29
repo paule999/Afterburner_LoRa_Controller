@@ -1,4 +1,4 @@
-// Afterburner LoRa Controller - sender (TX) node firmware (PlatformIO env: tx_ui).
+// Afterburner LoRa Controller - sender (TX) node firmware (PlatformIO env: TX).
 //
 // ESP32-S3 + SX1276 LoRa radio + SSD1306 OLED + three buttons + RGB LED.
 // Sends authenticated start/stop and desired-temperature commands to the receiver

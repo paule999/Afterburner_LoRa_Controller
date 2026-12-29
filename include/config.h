@@ -102,13 +102,13 @@
 #define SYNC_SILENCE_MS 120000
 #endif
 
-// TX node web access point. 1 = always on; 0 = off at boot (the tx_ui env sets 0; double-tapping ENTER
+// TX node web access point. 1 = always on; 0 = off at boot (the TX env sets 0; double-tapping ENTER
 // press or the 'w' serial key switches it on/off). SSID/password: TX_AP_SSID / TX_AP_PASS in secrets.h.
 #ifndef AB_AP_ALWAYS_ON
 #define AB_AP_ALWAYS_ON 1
 #endif
 
-// Sender user interface (tx_ui env)
+// Sender user interface (TX env)
 #ifndef UI_LONG_PRESS_MS
 #define UI_LONG_PRESS_MS 1500       // "long" press
 #endif

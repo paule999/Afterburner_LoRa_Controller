@@ -19,7 +19,7 @@
 // Momentary button to GND (internal pull-up used): wakes the OLED; on the TX node it also toggles start/stop
 #define PIN_BUTTON     1
 
-// Sender controls (tx_ui): three buttons to GND (internal pull-ups), all RTC-capable so each can wake deep sleep.
+// Sender controls (TX env): three buttons to GND (internal pull-ups), all RTC-capable so each can wake deep sleep.
 // Note: GPIO3 is a strapping pin on the ESP32-S3 (JTAG source); with the default eFuses a button held at reset is harmless.
 #define PIN_BTN_ENTER  1   // start/stop/enter: long = confirm prompt; double-tap = access point on/off
 #define PIN_BTN_UP     10   // temperature up; long = menu

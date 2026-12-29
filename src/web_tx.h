@@ -84,8 +84,8 @@ static void setCaptive(bool on) { captive = on; if (on && apOn) startDns(); if (
 static void begin() {
   inbox = xQueueCreate(8, sizeof(ab::WebCmd));
   fsOk = LittleFS.begin(false);                          // never format on a failed mount: that would erase the uploaded page
-  if (!fsOk) Serial.println("[WEB] LittleFS mount failed: upload the page with 'pio run -e tx_ui -t uploadfs'");
-  else if (!LittleFS.exists("/index.html.gz") && !LittleFS.exists("/index.html")) Serial.println("[WEB] no page in LittleFS: run tools/pack_page.py, then 'pio run -e tx_ui -t uploadfs'");
+  if (!fsOk) Serial.println("[WEB] LittleFS mount failed: upload the page with 'pio run -e TX -t uploadfs'");
+  else if (!LittleFS.exists("/index.html.gz") && !LittleFS.exists("/index.html")) Serial.println("[WEB] no page in LittleFS: run tools/pack_page.py, then 'pio run -e TX -t uploadfs'");
   wsPath.onEvent(onWsEvent);
   wsRoot.onEvent(onWsEvent);
   server.addHandler(&wsPath);

@@ -1,6 +1,6 @@
 #pragma once
 // Sender settings that the user may change from the page. Hardware independent: validation, defaults and the
-// key names live here; src/tx_ui.cpp stores the struct in flash (NVS) and applies it.
+// key names live here; src/tx.cpp stores the struct in flash (NVS) and applies it.
 // Every value is validated on save AND clamped on load, so a bad stored value can never make the sender unusable.
 #include <stdint.h>
 #include <stddef.h>
