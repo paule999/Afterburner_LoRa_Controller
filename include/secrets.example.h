@@ -15,10 +15,10 @@ static const uint8_t AB_KEY[16] = { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x
 // The Afterburner's WiFi network (needed for the websocket link method;
 // leave as-is if you use the serial cable method instead).
 #ifndef AB_WIFI_SSID
-#define AB_WIFI_SSID "AfterburnerWifi"
+#define AB_WIFI_SSID "Afterburner"
 #endif
 #ifndef AB_WIFI_PASS
-#define AB_WIFI_PASS "your-afterburner-wifi-password"
+#define AB_WIFI_PASS "thereisnospoon"
 #endif
 
 // Receiver's own setup access point ("AB-Receiver"). At least 8 characters.
