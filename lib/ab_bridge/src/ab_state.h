@@ -1,5 +1,5 @@
 #pragma once
-// Afterburner state table + transmit rules (section 3c of the plan). Hardware independent: time is passed in.
+// Afterburner state table + transmit rules. Hardware independent: time is passed in.
 // Feed it the Afterburner's JSON frames; ask poll() what, if anything, should go over LoRa now.
 #include <stdint.h>
 #include "ab_frame.h"

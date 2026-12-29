@@ -1,5 +1,5 @@
 #pragma once
-// Sender user interface logic (plan Step 8), hardware independent so it can be unit-tested on a PC.
+// Sender user interface logic, hardware independent (time and button levels are passed in).
 //  - ButtonDecoder: debounce + short / long press per button.
 //  - PhoneClock:    the phone's time of day, set by the page, kept across deep sleep by the caller (plain data).
 //  - EventLog:      last 25 commands with their result (RAM / RTC memory, no flash).
@@ -10,6 +10,11 @@
 #include <stdint.h>
 
 namespace ab {
+
+// Text tables from the Afterburner JSON documentation (docs/JSON2.md), shared by
+// the OLED wake page (here) and the web page (lib/ab_web). Unknown values give "Unknown".
+const char* runString(uint8_t runState);
+const char* errorString(uint8_t errorState);
 
 enum Btn : uint8_t { BTN_ENTER = 0, BTN_UP = 1, BTN_DOWN = 2, BTN_COUNT = 3 };
 
@@ -94,7 +99,7 @@ struct UiInputs {
   uint8_t thermStep = 1;          // 1 = 0.5 C, 2 = 1.0 C
   int16_t thermMin10 = 30, thermMax10 = 345;
   int32_t clockSecOfDay = -1;     // phone clock, -1 = not set
-  bool setupMode = false;         // reserved for Step 7b
+  bool setupMode = false;         // true in setup mode (access point forced on, heater commands ignored)
 };
 
 struct UiAction {

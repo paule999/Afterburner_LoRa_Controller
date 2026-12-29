@@ -1,5 +1,5 @@
 #pragma once
-// TX node web layer (plan Step 6): WiFi access point + the page from LittleFS + a websocket on the SAME port.
+// TX node web layer: WiFi access point + the page from LittleFS + a websocket on the SAME port.
 // The unmodified index.html connects to ws://<host>:<page port> and alternates between the paths "/" and "/ws" on each
 // failed attempt, so both are served (a plain GET of "/" still returns the page).
 // All page commands are only queued here (from the network task); the main loop drains them, so the shadow state and the
@@ -84,8 +84,8 @@ static void setCaptive(bool on) { captive = on; if (on && apOn) startDns(); if (
 static void begin() {
   inbox = xQueueCreate(8, sizeof(ab::WebCmd));
   fsOk = LittleFS.begin(false);                          // never format on a failed mount: that would erase the uploaded page
-  if (!fsOk) Serial.println("[WEB] LittleFS mount failed: upload the page with 'pio run -e tx_web -t uploadfs'");
-  else if (!LittleFS.exists("/index.html.gz") && !LittleFS.exists("/index.html")) Serial.println("[WEB] no page in LittleFS: run tools/pack_page.py, then 'pio run -e tx_web -t uploadfs'");
+  if (!fsOk) Serial.println("[WEB] LittleFS mount failed: upload the page with 'pio run -e TX -t uploadfs'");
+  else if (!LittleFS.exists("/index.html.gz") && !LittleFS.exists("/index.html")) Serial.println("[WEB] no page in LittleFS: run tools/pack_page.py, then 'pio run -e TX -t uploadfs'");
   wsPath.onEvent(onWsEvent);
   wsRoot.onEvent(onWsEvent);
   server.addHandler(&wsPath);
@@ -110,6 +110,8 @@ static void onSettings(const ab::Settings& st) { shadow.setSettings(st); }
 static void setSetupMode(bool on) { shadow.setSetupMode(on); }
 static void setRadioCfg(uint8_t state, uint8_t why) { shadow.setRadioCfg(state, why); }
 static void cmdFeedback(uint8_t kind, uint8_t state, int16_t value) { shadow.setCmd(kind, state, value); }
+static bool haveStatus() { return shadow.haveStatus(); }
+static bool haveConfig() { return shadow.haveConfig(); }
 static bool haveAll() { return shadow.haveStatus() && shadow.haveConfig(); }
 static bool apActive() { return apOn; }
 static size_t clients() { return wsPath.count() + wsRoot.count(); }

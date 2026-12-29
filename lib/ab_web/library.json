@@ -1,7 +1,7 @@
 {
   "name": "ab_web",
   "version": "0.1.0",
-  "dependencies": {"ab_settings": "*", "ab_radio": "*", "ab_ui": "*"},
+  "dependencies": {"ab_settings": "*", "ab_radio": "*", "ab_ui": "*", "ab_proto": "*", "ab_bridge": "*"},
   "description": "Sender-side shadow state to Afterburner-style JSON for the web page, and page command parsing (hardware independent)",
   "platforms": "*",
   "frameworks": "*"

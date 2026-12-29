@@ -1,5 +1,5 @@
 #pragma once
-// Sender side of the web page link (plan Step 6), hardware independent.
+// Sender side of the web page link, hardware independent.
 //  - Shadow: holds the last STATUS/CONFIG received over LoRa and renders it as the flat JSON the unmodified
 //    index.html expects from an Afterburner (full dump for Refresh, only-the-changes for live updates).
 //  - parseWebCommands: turns a message from the page into allowed commands; everything else is reported as Blocked.
@@ -12,8 +12,7 @@
 
 namespace ab {
 
-const char* runString(uint8_t runState);      // table from JSON2.md; unknown values give "Unknown"
-const char* errorString(uint8_t errorState);
+// runString()/errorString() are declared in ab_ui.h (included above) and defined in lib/ab_ui.
 
 struct WebCmd {
   enum Kind : uint8_t { None, Run, Temp, Local, Blocked, Time, Setting, LogReq, Radio };

@@ -1,9 +1,36 @@
 #include "ab_ui.h"
-#include "ab_web.h"      // errorString()
 #include <stdio.h>
 #include <string.h>
 
 namespace ab {
+
+const char* runString(uint8_t rs) {
+  switch (rs) {
+    case 0: case 1: return "Stopped/Ready";
+    case 2: return "Igniting...";
+    case 3: return "Ignition retry pause";
+    case 4: return "Ignited";
+    case 5: return "Running";
+    case 6: return "Stopping";
+    case 7: return "Shutting down";
+    case 8: return "Cooling";
+    case 9: return "Heating glow plug";
+    case 10: return "Suspended";
+    case 11: return "Suspending...";
+    case 12: return "Suspend cooling";
+    default: return "Unknown";
+  }
+}
+
+const char* errorString(uint8_t es) {
+  static const char* const t[] = {
+    "E-00: OK", "E-00: OK", "E-01: Low voltage", "E-02: High voltage", "E-03: Glow plug fault", "E-04: Pump fault",
+    "E-05: Overheat", "E-06: Motor fault", "E-07: No heater comms", "E-08: Flame out", "E-09: Temp sense",
+    "E-10: Ignition fail", "E-11: Failed 1st ignite", "E-12: Excess fuel shutdown", "E-13: Low voltage cutout",
+    "E-14: Body Sensor failure", "E-15: Crazy Pump"
+  };
+  return es < sizeof t / sizeof t[0] ? t[es] : "E-??: Unknown";
+}
 
 // ---------------------------------------------------------------- ButtonDecoder
 ButtonDecoder::Event ButtonDecoder::update(bool pressed, uint32_t now) {

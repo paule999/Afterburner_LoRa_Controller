@@ -1,5 +1,5 @@
 #pragma once
-// Radio limits for the LoRa link (plan Step 7b). Hardware independent so it is tested on the PC.
+// Radio limits for the LoRa link. Hardware independent.
 // Rule used: Ofcom IR 2030 (UK licence-exempt short range devices), band 869.4-869.65 MHz: 500 mW e.r.p., duty cycle <= 10 %
 // (or listen-before-talk, which this link does not do). Checked against the April 2021 edition of IR 2030; Ofcom has published
 // later drafts, so keep these numbers in one place (kBand*) and re-check them from time to time.
