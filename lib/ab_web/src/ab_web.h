@@ -1,5 +1,5 @@
 #pragma once
-// Sender side of the web page link (plan Step 6), hardware independent.
+// Sender side of the web page link, hardware independent.
 //  - Shadow: holds the last STATUS/CONFIG received over LoRa and renders it as the flat JSON the unmodified
 //    index.html expects from an Afterburner (full dump for Refresh, only-the-changes for live updates).
 //  - parseWebCommands: turns a message from the page into allowed commands; everything else is reported as Blocked.

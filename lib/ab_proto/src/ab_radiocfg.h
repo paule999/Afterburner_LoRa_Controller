@@ -1,6 +1,6 @@
 #pragma once
-// Confirm-or-revert radio settings change (plan section 3d). Hardware independent: frame payloads and the two state machines, tested on
-// the PC with a lossy-link simulation. The firmware only applies the actions (switch the radio, save to flash, send a frame).
+// Confirm-or-revert radio settings change. Hardware independent: frame payloads and the two state machines.
+// The firmware only applies the actions (switch the radio, save to flash, send a frame).
 //
 //   TX                                   RX
 //   PROPOSE(id, params, delay) -------->  checks the limits, keeps it as pending            (old settings)

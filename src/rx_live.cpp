@@ -1,11 +1,19 @@
-// Afterburner LoRa - Step 5: live RX node.
-// Reaches the Afterburner either over its WiFi (websocket) or over a serial cable to its debug UART: the method is a receiver setting
-// ("abLink", changed on the setup page). Either way every JSON frame goes into the state table, which sends the
-// resulting snapshots/events/config over LoRa (authenticated, section 3c/3d of the plan). Commands arriving over LoRa
-// are validated, forwarded to the Afterburner, and the heater's echo is watched (CMD_FAIL if it never answers).
-// Serial keys: d = toggle 30% simulated loss of incoming LoRa frames | v = print every Afterburner frame | x = dump raw bytes of the serial link
-//              s = force a fresh snapshot | c = resend the config block
-// The button just wakes the OLED.
+// Afterburner LoRa Controller - receiver (RX) node firmware (PlatformIO env: rx_live).
+//
+// ESP32-S3 + SX1276 LoRa radio + SSD1306 OLED. Sits with the heater and reaches
+// the Afterburner either over its WiFi (websocket) or over a serial cable to its
+// debug UART - the method is a receiver setting ("abLink", changed on the setup
+// page). Every JSON frame goes into the state table, which sends the resulting
+// snapshots/events/config to the sender node over LoRa (authenticated; see
+// lib/ab_proto). Commands arriving over LoRa are validated, forwarded to the
+// Afterburner, and the heater's echo is watched (CMD_FAIL if it never answers).
+// See README.md for wiring, configuration and build/flash instructions.
+//
+// Serial keys: v = print every Afterburner frame | x = dump raw serial-link bytes |
+//              s = force a fresh snapshot | c = request the config block |
+//              z = forget the sender's frame counter | D = clear saved radio settings |
+//              R = clean restart (closes the Afterburner link first)
+// The button just wakes the OLED (holding it at power-up enters setup mode).
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -68,21 +76,20 @@ static HardwareSerial& abSer = Serial1;                  // UART to the Afterbur
 // ---------- state ----------
 static volatile bool radioEvent = false;
 static bool transmitting = false;
-static uint8_t dropPct = 0;
-static uint32_t simDrops = 0, badFrames = 0, replayDrops = 0;
+static uint32_t badFrames = 0, replayDrops = 0;
 static ab::TxCounter txCtr;
 static ab::SyncServer syncSrv;
 static ab::CmdReceiver cmdRx;
 static ab::EventRetry statusRetry, failRetry;
 static uint16_t failCmdCtr = 0;
 static ab::StateTable table;
-// Radio settings (Step 7b): `curRadio` is what is saved and used at boot; `liveRadio` is what the radio is on right now (differs only
+// Radio settings: `curRadio` is what is saved and used at boot; `liveRadio` is what the radio is on right now (differs only
 // during a trial). Changes arrive from the sender as a confirm-or-revert proposal (ab_radiocfg.h).
 static ab::RadioParams curRadio, liveRadio;
 static ab::RadioCfgRx radioCfg;
 static ab::RadioCfgRx::Act radioAct = ab::RadioCfgRx::ActNone;
 
-// Receiver settings (Step 7b), changed in setup mode and kept in flash as text, one key each (same names as the setup page).
+// Receiver settings, changed in setup mode and kept in flash as text, one key each (same names as the setup page).
 static ab::RxSettings rxs;
 // Setup mode: entered by holding the button while the receiver starts, or after a boot loop (which also restores the defaults).
 RTC_NOINIT_ATTR static ab::BootState bootState;
@@ -108,7 +115,7 @@ static char fragBuf[4096];
 static size_t fragLen = 0;
 static bool fragOk = false;
 static uint8_t refreshTries = 0;
-// Reconnect hold-off (Step 7c). The Afterburner frees a websocket slot only after ~30 s of silence, so a quick retry after
+// Reconnect hold-off. The Afterburner frees a websocket slot only after ~30 s of silence, so a quick retry after
 // a reboot or crash of this node is refused and (in the field) kept the slot busy. The library's own retry interval
 // (AB_WS_HOLDOFF_MS) therefore applies to every attempt except the "free" ones below, which are made immediately:
 // the first attempt after WiFi comes up (also after a WiFi loss: the Afterburner has restarted or was out of range) and
@@ -718,7 +725,6 @@ static void handleRx() {
   int st = radio.readData(buf, n);
   radio.startReceive();
   if (st != RADIOLIB_ERR_NONE) return;                    // includes CRC mismatches
-  if (dropPct && (uint8_t)random(100) < dropPct) { simDrops++; Serial.println("# [sim] dropped an incoming frame"); return; }
   ab::Frame f;
   ab::Decode d = ab::decode(buf, n, AB_KEY, sizeof AB_KEY, f);
   if (d != ab::Decode::Ok) {
@@ -867,7 +873,6 @@ static void handleSerial() {
   while (Serial.available()) {
     char ch = (char)Serial.read();
     switch (ch) {
-      case 'd': dropPct = dropPct ? 0 : 30; Serial.printf("# simulated incoming loss: %u%%\n", dropPct); break;
       case 'x': rawDump = !rawDump; Serial.printf("\n# raw serial-link dump: %s\n", rawDump ? "on (bytes from the Afterburner are echoed here as received)" : "off"); break;
       case 'v': verbose = !verbose; Serial.printf("# verbose Afterburner frames: %s\n", verbose ? "on" : "off"); break;
       case 'z':   // forget the sender's counter: the next valid frame from it is accepted and sets the new baseline
@@ -1008,7 +1013,7 @@ void setup() {
   Serial.printf("# role=RX LIVE sf=%d bw=%lu freq=%lu Hz power=%d dBm counter starts at %u; Afterburner link: %s\n", curRadio.sf, (unsigned long)curRadio.bwHz, (unsigned long)curRadio.freqHz,
                 curRadio.powerDbm, txCtr.value(), setupMode ? "none (setup mode)" : useSerial() ? "serial cable" : "WiFi websocket");
   if (!setupMode && !useSerial()) Serial.printf("# joining WiFi \"%s\"\n", AB_WIFI_SSID);
-  Serial.println("# keys: d sim loss | v verbose Afterburner frames | x raw serial bytes | s force snapshot | c resend config | D radio defaults (then restart) | R clean restart");
+  Serial.println("# keys: v verbose Afterburner frames | x raw serial bytes | s force snapshot | c resend config | z forget sender counter | D radio defaults (then restart) | R clean restart");
   lastButtonMs = millis();
   drawOled();
 }

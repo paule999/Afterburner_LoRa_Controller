@@ -1,5 +1,5 @@
 #pragma once
-// TX node web layer (plan Step 6): WiFi access point + the page from LittleFS + a websocket on the SAME port.
+// TX node web layer: WiFi access point + the page from LittleFS + a websocket on the SAME port.
 // The unmodified index.html connects to ws://<host>:<page port> and alternates between the paths "/" and "/ws" on each
 // failed attempt, so both are served (a plain GET of "/" still returns the page).
 // All page commands are only queued here (from the network task); the main loop drains them, so the shadow state and the
@@ -84,8 +84,8 @@ static void setCaptive(bool on) { captive = on; if (on && apOn) startDns(); if (
 static void begin() {
   inbox = xQueueCreate(8, sizeof(ab::WebCmd));
   fsOk = LittleFS.begin(false);                          // never format on a failed mount: that would erase the uploaded page
-  if (!fsOk) Serial.println("[WEB] LittleFS mount failed: upload the page with 'pio run -e tx_web -t uploadfs'");
-  else if (!LittleFS.exists("/index.html.gz") && !LittleFS.exists("/index.html")) Serial.println("[WEB] no page in LittleFS: run tools/pack_page.py, then 'pio run -e tx_web -t uploadfs'");
+  if (!fsOk) Serial.println("[WEB] LittleFS mount failed: upload the page with 'pio run -e tx_ui -t uploadfs'");
+  else if (!LittleFS.exists("/index.html.gz") && !LittleFS.exists("/index.html")) Serial.println("[WEB] no page in LittleFS: run tools/pack_page.py, then 'pio run -e tx_ui -t uploadfs'");
   wsPath.onEvent(onWsEvent);
   wsRoot.onEvent(onWsEvent);
   server.addHandler(&wsPath);

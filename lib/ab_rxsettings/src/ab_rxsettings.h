@@ -1,5 +1,5 @@
 #pragma once
-// Receiver settings changed in its setup mode (plan Step 7b). Passwords and the Afterburner WiFi name stay in secrets.h and the LoRa
+// Receiver settings changed in its setup mode. Passwords and the Afterburner WiFi name stay in secrets.h and the LoRa
 // radio settings have their own confirm-or-revert path, so what is left is: how the receiver talks to the Afterburner (WiFi
 // websocket or a serial cable), where the websocket is, how long to wait between websocket attempts, the serial baud rate, and
 // how long the OLED stays on. Everything is validated when it is set AND when it is loaded, so a bad

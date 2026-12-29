@@ -26,9 +26,6 @@
 #endif
 
 // Protocol timing
-#ifndef STATUS_HEARTBEAT_MS
-#define STATUS_HEARTBEAT_MS 20000   // demo value; production plan is 60000
-#endif
 #ifndef CMD_MAX_TRIES
 #define CMD_MAX_TRIES 4             // first send + 3 retries
 #endif
@@ -52,7 +49,7 @@
 #define AB_WS_PATH "/ws"
 #endif
 #ifndef AB_KEY_RUNSTATE
-#define AB_KEY_RUNSTATE "RunState"   // JSON key used to start/stop (the web page and your AB.log use RunState; JSON2.md also documents Run)
+#define AB_KEY_RUNSTATE "RunState"   // JSON key used to start/stop (docs/JSON2.md also documents "Run")
 #endif
 #ifndef AB_WS_HOLDOFF_MS
 #define AB_WS_HOLDOFF_MS 35000           // wait this long between websocket attempts that fail or are refused: the Afterburner drops a
@@ -105,13 +102,13 @@
 #define SYNC_SILENCE_MS 120000
 #endif
 
-// TX node web access point (tx_web env). 1 = always on; 0 = off at boot, switched on with the 'w' serial key
-// (a button gesture comes with the Step 8 button work). SSID/password: TX_AP_SSID / TX_AP_PASS in secrets.h.
+// TX node web access point. 1 = always on; 0 = off at boot (the tx_ui env sets 0; double-tapping ENTER
+// press or the 'w' serial key switches it on/off). SSID/password: TX_AP_SSID / TX_AP_PASS in secrets.h.
 #ifndef AB_AP_ALWAYS_ON
 #define AB_AP_ALWAYS_ON 1
 #endif
 
-// Sender user interface (tx_ui env, plan Step 8)
+// Sender user interface (tx_ui env)
 #ifndef UI_LONG_PRESS_MS
 #define UI_LONG_PRESS_MS 1500       // "long" press
 #endif
@@ -128,5 +125,5 @@
 #define UI_LED_BRIGHTNESS 40        // 0..255: the LED is dim on purpose
 #endif
 #ifndef AB_VERSION
-#define AB_VERSION "step8-a"        // shown in the OLED menu (About)
+#define AB_VERSION "1.0.0"        // shown in the OLED menu (About)
 #endif

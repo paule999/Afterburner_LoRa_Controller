@@ -1,5 +1,5 @@
 #pragma once
-// Setup mode entry (plan Step 7b). Pure logic so it is tested on the PC; main.cpp keeps `BootState` in RTC no-init memory
+// Setup mode entry. Pure logic (time is passed in); the firmware keeps `BootState` in RTC no-init memory
 // (survives a reset, lost at power-off), maps esp_reset_reason() to BootReason and calls bootDecide() once at start-up and
 // bootTick() from the main loop.
 //   - Double reset: reset (or power up) twice within kDoubleResetMs.

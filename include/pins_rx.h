@@ -16,15 +16,11 @@
 #define PIN_OLED_SDA   13
 #define PIN_OLED_SCL   12
 
-// Momentary button to GND (internal pull-up used): wakes the OLED; on the TX node it also toggles start/stop
+// Momentary button to GND (internal pull-up used): wakes the OLED; holding it at power-up
+// (or a boot loop) enters setup mode. Note GPIO1 is RTC-capable on the ESP32-S3.
 #define PIN_BUTTON     1
 
-// Step 8 sender controls (tx_ui env): three buttons to GND (internal pull-ups), all RTC-capable so each can wake deep sleep.
-// Note: GPIO3 is a strapping pin on the ESP32-S3 (JTAG source); with the default eFuses a button held at reset is harmless.
-#define PIN_BTN_ENTER  1   // start/stop/enter: short = confirm prompt, long = access point on/off
-//#define PIN_BTN_UP     9   // temperature up; long = menu
-//#define PIN_BTN_DOWN   10  // temperature down
-// Addressable RGB LED (connection status only)
+// Addressable RGB LED (not used by the current receiver firmware; kept for parity with the sender board)
 #define PIN_LED_RGB    48
 
 // Serial link to the Afterburner's debug UART (receiver, "Serial" link method). 3.3 V logic only, common ground:

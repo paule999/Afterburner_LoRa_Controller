@@ -1,6 +1,6 @@
 #pragma once
 // Hardware-independent protocol logic (replay protection, counters, retries, command validation).
-// Everything takes the current time as an argument so it can be unit-tested on a PC.
+// Everything takes the current time as an argument.
 #include <stddef.h>
 #include <stdint.h>
 #include "ab_frame.h"
