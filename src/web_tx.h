@@ -110,6 +110,8 @@ static void onSettings(const ab::Settings& st) { shadow.setSettings(st); }
 static void setSetupMode(bool on) { shadow.setSetupMode(on); }
 static void setRadioCfg(uint8_t state, uint8_t why) { shadow.setRadioCfg(state, why); }
 static void cmdFeedback(uint8_t kind, uint8_t state, int16_t value) { shadow.setCmd(kind, state, value); }
+static bool haveStatus() { return shadow.haveStatus(); }
+static bool haveConfig() { return shadow.haveConfig(); }
 static bool haveAll() { return shadow.haveStatus() && shadow.haveConfig(); }
 static bool apActive() { return apOn; }
 static size_t clients() { return wsPath.count() + wsRoot.count(); }
