@@ -45,6 +45,10 @@
   </div>
   <h2>Display</h2>
   <div class="row"><label for="oledSleepS">OLED switches off after<span class="hint">0 to 3600 seconds, 0 = stays on</span></label><input id="oledSleepS" data-key="oledSleepS" type="number" inputmode="numeric" min="0" max="3600" step="1"><span class="unit">s</span></div>
+  <h2>LoRa link</h2>
+  <div class="row"><label><span class="dot" id="pdot"></span><span id="peer">-</span><span class="hint">The newest frame counter accepted from the sender (normally advances by itself; the receiver refuses anything at or below it, so old recorded commands cannot be replayed)</span></label></div>
+  <button id="bForget">Forget sender counter</button>
+  <p><small>Use this after the sender has been left on, rebooted many times or reflashed: the next authenticated frame from the sender is accepted as the new starting point. The same as holding the receiver button for 5 seconds while it runs, or key z on its serial port. Resyncing is normally automatic; the sender can force a handshake from its Settings page or its OLED menu.</small></p>
   <h2>Radio</h2>
   <div class="row"><label><span class="dot" id="dot"></span><span id="rl">-</span><span class="hint" id="radio">-</span></label></div>
   <p><small>Frequency, spreading factor and power are changed from the sender's page (both ends together, with confirmation). Use Radio defaults only to put this receiver back on the built-in radio settings.</small></p>
@@ -91,6 +95,9 @@
     $('rl').textContent = s.rlText || '-';
     $('dot').style.background = s.rlOk == 1 ? 'var(--ok)' : 'var(--bad)';
     $('radio').textContent = 'SF' + s.sf + ', ' + s.bw + ' kHz, ' + s.freq + ' kHz, ' + s.power + ' dBm, coding 4/' + s.cr + ', longest frame ' + s.airtime + ' ms';
+    var primed = s.peerPrimed == 1;
+    $('pdot').style.background = primed ? 'var(--ok)' : '#888';
+    $('peer').textContent = primed ? 'Sender counter ' + (s.peerCtr !== undefined ? s.peerCtr : '?') + ' (frames below it are refused)' : 'No sender counter remembered yet (the next frame sets it)';
   }
   function post(path, body) {
     return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body || '' })
@@ -113,6 +120,10 @@
   $('bRadio').onclick = function () {
     if (!window.confirm('Put this receiver back on the built-in radio settings? The sender must be on the same settings.')) return;
     post('/api/radiodefaults').then(function () { say('Radio defaults restored', 'ok'); load(); });
+  };
+  $('bForget').onclick = function () {
+    if (!window.confirm('Forget the sender\'s frame counter? Old recorded frames could then be replayed until a new one arrives.')) return;
+    post('/api/forgetsender').then(function () { say('Sender counter forgotten', 'ok'); load(); });
   };
   $('bLeave').onclick = function () {
     if (!window.confirm(last.setup == 1 ? 'Leave setup mode? The receiver restarts and goes back to work.' : 'Restart the receiver now?')) return;

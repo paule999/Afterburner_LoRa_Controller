@@ -15,7 +15,7 @@ namespace ab {
 // runString()/errorString() are declared in ab_ui.h (included above) and defined in lib/ab_ui.
 
 struct WebCmd {
-  enum Kind : uint8_t { None, Run, Temp, Local, Blocked, Time, Setting, LogReq, Radio };
+  enum Kind : uint8_t { None, Run, Temp, Local, Blocked, Time, Setting, LogReq, Radio, Resync };
   Kind kind = None;
   int16_t value = 0;       // Run: 0 or 1; Temp: degrees C x10
   int32_t big = 0;         // Time: the phone's local time as seconds since midnight (0..86399)
@@ -26,7 +26,7 @@ struct WebCmd {
 // Scans one page message. Allowed: PhoneTime (local seconds since midnight, answered by the sender itself for its clock; never forwarded over LoRa), RunState (exactly 0 or 1), TempDesired (a number), and the Refresh/SQuery/IQuery/MQuery
 // requests (reported once as Local: answer them from the shadow, never forward), and the sender's own settings (Set*, whole numbers, range checked by the caller;
 // SetDefaults = 1 restores all defaults), and the radio change (Radio kind: RadioFreq kHz, RadioBW kHz, RadioSF, RadioCR, RadioPower dBm, then RadioApply = 1 change both
-// ends with the confirm-or-revert handshake / 2 apply on this sender only; RadioDefaults = 1; whole numbers, validated by the caller). Settings are answered by the sender itself and never forwarded. Anything else is Blocked.
+// ends with the confirm-or-revert handshake / 2 apply on this sender only; RadioDefaults = 1; whole numbers, validated by the caller), and Resync = 1 (force a counter resync with the receiver, same as serial key y or the OLED menu: nothing is sent to the heater). Settings are answered by the sender itself and never forwarded. Anything else is Blocked.
 // Returns the number of entries written (at most maxOut); 0 if the text is not a well-formed JSON object.
 size_t parseWebCommands(const char* s, size_t n, WebCmd* out, size_t maxOut);
 

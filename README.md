@@ -87,7 +87,8 @@ In normal operation the receiver also hosts its setup page: join the
 `AB-Receiver` WiFi and open <http://192.168.5.1/>. Settings there:
 connection method (`abLink`: `wifi` websocket or `serial` cable), websocket
 host/port/path, websocket reconnect hold-off, serial baud rate, OLED sleep
-time. Changing the connection method applies after a restart. WiFi name,
+time, and **Forget sender counter** (same as key `z` or holding the button
+for 5 s). Changing the connection method applies after a restart. WiFi name,
 passwords and the LoRa key stay in `secrets.h` by design.
 
 **Setup mode** (on either node): hold the button at power-up, double-reset,
@@ -141,7 +142,7 @@ wake page shows heater state, temperatures and LoRa link quality
 | Long ENTER | Confirm prompt for start/stop; short ENTER again within a few seconds sends it |
 | Short UP / DOWN | Desired temperature ±step (one command once the taps stop). Works with STATUS alone (0.5 °C steps, no clamp) before any CONFIG has arrived |
 | Double-tap ENTER | Access point on/off |
-| Long UP | Menu (link status, event log, about) |
+| Long UP | Menu (link info, commands log, Resync, about, back) |
 
 After the awake time (default 30 s from the last press/command) it sleeps
 again. The RGB LED shows link state (dim on purpose; brightness is a
@@ -153,9 +154,9 @@ Double-tap ENTER (or serial `w`) to turn on the `AB-Sender` access point,
 join it on your phone and open <http://192.168.5.1/>: a home page
 (start/stop, temperature), a link-status page (LoRa settings, signal,
 counters, resyncs) and a Settings page (awake time, AP idle auto-off, LED
-brightness, long-press time, confirm window, event log). The AP switches
-itself off after the idle time in Settings (default 5 min) when no phone
-is connected.
+brightness, long-press time, confirm window, event log, radio settings and
+**Resync counters**). The AP switches itself off after the idle time in
+Settings (default 5 min) when no phone is connected.
 
 ### Receiver
 
@@ -166,6 +167,8 @@ heater frees a websocket slot only after ~30 s of silence), asks for a full
 refresh, and forwards CONFIG/STATUS/events over LoRa. Commands from the
 sender are forwarded to the heater and the heater's echo is checked;
 if it never echoes, the sender is told (CMD_FAIL) and shows "heater no echo".
+Holding the receiver button for 5 s while it is running forgets the sender's
+frame counter (the OLED shows `Sender counter FORGOTTEN`).
 
 ### Serial consoles
 
@@ -195,8 +198,10 @@ link first)
   while the receiver was off, many reboots, flash wipe) the link repairs
   itself with a challenge/response resync after 120 s of silence, after a
   command with no ACK, or when the receiver invites it. Look for
-  `[TX] resync:` / `[RX] resync accepted` in the logs. Sender key `y`
-  forces it, receiver key `z` forgets the sender's counter manually.
+  `[TX] resync:` / `[RX] resync accepted` in the logs. Sender key `y`, the
+  OLED menu's `Resync` and the Settings page's **Resync counters** force it;
+  receiver key `z`, holding its button for 5 s and the receiver page's
+  **Forget sender counter** forget the sender's counter manually.
 - **Retries:** commands retry up to 4 attempts with the same counter, so a
   lost ACK never re-applies a command. Minimum 2 s between temperature
   commands limits airtime/duty cycle.
@@ -267,11 +272,12 @@ passed in); only `src/` touches Arduino hardware.
    the serial console — apparently blocked; you have to be quick to land a
    serial key (e.g. `y` to force a resync, which then may not get through).
    Earlier builds did not show this blocking behaviour, and relatedly a
-   forced resync has been observed not to work. Needs investigation.
-2. **No resync controls on the web pages.** A resync can be forced from the
-   sender's OLED menu (`Resync`) or serial `y`; the receiver forgets the
-   sender's counter if its button is held for 5 s while running, or with
-   serial `z`.
+   forced resync has been observed not to work. Two related fixes are in:
+   the transmit path now has a timeout, so a lost "packet sent" interrupt
+   no longer leaves the radio stuck transmitting (which would stop it
+   receiving for good), and a forced resync (`y`, the OLED menu or the
+   Settings page) now skips the retry back-off. Needs a bench retest before
+   this entry can go.
 
 ## Safety and legal notes
 

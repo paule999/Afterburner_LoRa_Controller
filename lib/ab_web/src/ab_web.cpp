@@ -62,6 +62,9 @@ void onPair(const char* k, size_t kl, const JsonValue& v, void* ctx) {
   } else if (keyIs(k, kl, "LogQuery")) {
     if (v.toFloat(f) && f == 1.0f) add(c, WebCmd::LogReq, 0, k, kl);
     else add(c, WebCmd::Blocked, 0, k, kl);
+  } else if (keyIs(k, kl, "Resync")) {
+    if (v.toFloat(f) && f == 1.0f) add(c, WebCmd::Resync, 0, k, kl);
+    else add(c, WebCmd::Blocked, 0, k, kl);
   } else if (keyIs(k, kl, "SetDefaults")) {
     if (v.toFloat(f) && f == 1.0f) { add(c, WebCmd::Setting, 0, k, kl); c.out[c.n - 1].big = 1; }
     else add(c, WebCmd::Blocked, 0, k, kl);

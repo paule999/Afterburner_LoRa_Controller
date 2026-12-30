@@ -3053,6 +3053,7 @@
   #SettingsPage .rcstatus.bad { background: rgba(211,51,51,0.2); }
   #SettingsPage .rcstatus.ok { background: rgba(46,158,68,0.2); }
   #SettingsPage button { margin-top: 1rem; font-size: 1.05rem; padding: 0.5rem 1rem; }
+  #SettingsPage .setrow button { margin-top: 0; flex: 0 0 auto; }
   #SettingsPage .logrow { display: flex; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px solid rgba(128,128,128,0.2); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
   #SettingsPage .logrow .lt { flex: 0 0 4rem; opacity: 0.6; }
   #SettingsPage .logrow .lw { flex: 1 1 auto; }
@@ -3084,6 +3085,9 @@
   <button id="rcLocal" onclick="radioApply(2)">This sender only</button>
   <button id="rcDefaults" onclick="radioDefaults()">Radio defaults</button>
   <div class="lnkhint">"Change on both ends" asks the receiver, switches both after a few seconds and only keeps the new settings when the receiver confirms; otherwise both go back by themselves. The sender stays awake for about 40 seconds (up to a minute at the slowest settings) and heater controls are paused. "This sender only" is for recovery when the two ends differ. The receiver needs this version of its firmware.</div>
+  <h3>LoRa link</h3>
+  <div class="setrow"><label class="setlabel" for="btnResync">Counters out of step<span class="sethint">Sender and receiver each count frames; if the two drift apart the link stops. This asks the receiver for a fresh handshake (the same as Resync in the sender's OLED menu and key y on its serial port).</span></label><button id="btnResync" onclick="resyncNow()">Resync counters</button></div>
+  <div class="lnkhint" id="syncState">-</div>
   <h3>Radio limits (UK)</h3>
   <div class="rlrow"><span class="rldot" id="rlDot"></span><span class="lnklabel">Current radio settings</span><span class="rlval" id="rlText">-</span></div>
   <div class="rlrow"><span class="lnklabel">Allowed here</span><span class="rlval">869.4 to 869.65 MHz, 500 mW e.r.p., 10 % duty</span></div>
@@ -9668,6 +9672,23 @@ function radioDefaults() {
   if (!window.confirm('Restore the compile-time radio defaults on this sender only? The receiver has to be restored too (key D on its serial port, or hold its button while it starts to enter setup mode, then Radio defaults).')) return;
   sendJSONobject({ RadioDefaults: 1 });
 }
+
+/* ---- resync button on the Settings page: the sender runs the counter handshake with the receiver (LinkSync) and counts it (LinkResyncs) ---- */
+function resyncNow() {
+  if (!window.confirm('Ask the receiver for a fresh counter handshake now? Use this when the link shows "connecting" or "no signal" while both ends are powered; commands cannot get through until the counters agree.')) return;
+  sendJSONobject({ Resync: 1 });
+  showToast('Resync asked for, watch the link status', 'info', 5000);
+}
+function resyncRender() {
+  if (currentMenu !== 'SettingsPage') return;
+  var e = document.getElementById('syncState');
+  if (!e || !e.dataset) return;
+  var L = linkInfo || {};
+  if (L.LinkSync == 1) e.textContent = 'Resyncing counters...';
+  else if (L.LinkResyncs !== undefined) e.textContent = 'Counter resyncs since the sender woke: ' + L.LinkResyncs;
+  else e.textContent = '-';
+}
+setInterval(resyncRender, 1000);
 
 </script>
 

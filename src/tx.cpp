@@ -566,6 +566,11 @@ static void webPump(uint32_t now) {
       case ab::WebCmd::Setting: handleSettingCmd(c.key, c.big); ui.touch(now); break;
       case ab::WebCmd::Radio: radioFromPage(c.key, c.big); ui.touch(now); break;
       case ab::WebCmd::LogReq: { char lb[800]; size_t ln = ab::logJson(evLog, lb, sizeof lb); if (ln) web::sendText(c.client, lb, ln); break; }
+      case ab::WebCmd::Resync:                             // same as serial 'y' and the OLED menu: ask the receiver for a fresh counter handshake
+        syncClient.force();
+        ui.touch(now);
+        Serial.println("[WEB] resync requested (page)");
+        break;
       case ab::WebCmd::Time:    phoneClock.set((uint32_t)c.big, (uint32_t)time(nullptr)); ui.touch(now); Serial.printf("[WEB] phone time %ld s since midnight\n", (long)c.big); break;
       case ab::WebCmd::Blocked: Serial.printf("[WEB] blocked page command '%s'\n", c.key); break;
       default: break;

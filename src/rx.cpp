@@ -859,7 +859,7 @@ static void showMsg(const char* msg) {
   oled.sendBuffer();
 }
 
-static void forgetSender() {                            // serial 'z' or a long hold of the button
+static void forgetSender() {                            // serial 'z', a long hold of the button, or the setup page
   prefs.remove("peerlast");
   cmdRx.guard() = ab::ReplayGuard();
   Serial.println("# sender counter forgotten: the next authenticated frame from the sender is accepted as the new baseline");
@@ -943,15 +943,17 @@ static void jsonSafe(const char* in, char* out, size_t cap) {          // copy f
   out[n] = 0;
 }
 static void sendState() {
-  char fields[260], wifi[40], b[700];
+  char fields[260], wifi[40], b[760];
   ab::rxJsonFields(rxs, fields, sizeof fields);
   jsonSafe(AB_WIFI_SSID, wifi, sizeof wifi);
   const ab::RadioParams& r = liveRadio;
   bool allowed = ab::radioAllowed(r);
   const char* txt = allowed ? ab::limitText(ab::LimitResult::Ok) : (ab::checkLimits(r) != ab::LimitResult::Ok ? ab::limitText(ab::checkLimits(r)) : "Not supported by this module");
-  snprintf(b, sizeof b, "{\"fw\":\"RX\",\"setup\":%u,\"wifi\":\"%s\",%s,\"sf\":%u,\"bw\":%lu,\"freq\":%lu,\"power\":%d,\"cr\":%u,\"rlOk\":%u,\"rlText\":\"%s\",\"airtime\":%lu,\"clients\":%d,\"serRx\":%d,\"serTx\":%d}",
+  const ab::ReplayGuard& g = cmdRx.guard();
+  snprintf(b, sizeof b, "{\"fw\":\"RX\",\"setup\":%u,\"wifi\":\"%s\",%s,\"sf\":%u,\"bw\":%lu,\"freq\":%lu,\"power\":%d,\"cr\":%u,\"rlOk\":%u,\"rlText\":\"%s\",\"airtime\":%lu,\"clients\":%d,\"serRx\":%d,\"serTx\":%d,\"peerPrimed\":%u,\"peerCtr\":%u}",
            setupMode ? 1u : 0u, wifi, fields, r.sf, (unsigned long)(r.bwHz / 1000), (unsigned long)(r.freqHz / 1000), r.powerDbm, r.cr, allowed ? 1u : 0u, txt,
-           (unsigned long)ab::airtimeMs(r.sf, r.bwHz, r.cr, (uint8_t)ab::AB_MAX_FRAME), (int)WiFi.softAPgetStationNum(), PIN_AB_RX, PIN_AB_TX);
+           (unsigned long)ab::airtimeMs(r.sf, r.bwHz, r.cr, (uint8_t)ab::AB_MAX_FRAME), (int)WiFi.softAPgetStationNum(), PIN_AB_RX, PIN_AB_TX,
+           g.primed() ? 1u : 0u, (unsigned)g.last());
   httpd.send(200, "application/json", b);
 }
 static void setupRoutes() {
@@ -975,6 +977,10 @@ static void setupRoutes() {
   httpd.on("/api/radiodefaults", HTTP_POST, []() {
     clearRadio(); curRadio = defaultRadio(); applyRadio(curRadio);
     Serial.printf("[SETUP] radio defaults restored (SF%u): do the same on the sender\n", curRadio.sf);
+    httpd.send(200, "application/json", "{\"ok\":1}");
+  });
+  httpd.on("/api/forgetsender", HTTP_POST, []() {
+    forgetSender();
     httpd.send(200, "application/json", "{\"ok\":1}");
   });
   httpd.on("/api/restart", HTTP_POST, []() { httpd.send(200, "application/json", "{\"ok\":1}"); delay(300); Serial.println("[SETUP] restarting"); Serial.flush(); ESP.restart(); });

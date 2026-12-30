@@ -151,11 +151,12 @@ function linkSummary() {
   if (linkInfo.LinkLoRa === undefined) return 'Link: waiting for sender';
   if (linkInfo.LinkLoRa != 1) return 'Link: LoRa lost, values ' + fmtAge(age) + ' old';
   if (linkInfo.LinkAB == 0) return 'Link: heater offline' + ageTxt;
+  if (linkInfo.LinkData === 0) return 'Link: LoRa OK, no heater data yet';
   return 'Link: LoRa OK' + (linkInfo.LinkRSSI !== undefined ? ' ' + linkInfo.LinkRSSI + ' dBm' : '') + ageTxt;
 }
 
 var LINK_KEYS = ['LoRaSF', 'LoRaBW', 'LoRaFreq', 'LoRaPower', 'LoRaCR', 'LinkLoRa', 'LinkAge', 'LinkRSSI', 'LinkSNR', 'LinkFrames', 'LinkBad',
-                 'LinkDropped', 'LinkSync', 'LinkResyncs', 'LinkAB', 'LinkWiFi'];
+                 'LinkDropped', 'LinkSync', 'LinkResyncs', 'LinkAB', 'LinkWiFi', 'LinkData'];
 
 function lnkRow(id, colour, text) {
   var d = document.getElementById('dot' + id), v = document.getElementById('val' + id);
@@ -261,6 +262,7 @@ function staleText() {
   if (linkInfo.LinkLoRa === undefined) return '';
   if (linkInfo.LinkLoRa != 1) return { t: 'LoRa link lost.' + a, red: true };
   if (linkInfo.LinkAB == 0) return { t: 'Heater offline (the receiver cannot reach it).' + a, red: true };
+  if (linkInfo.LinkData === 0) return { t: 'The receiver has no heater data. Values are out of date.', red: true };
   if (age !== undefined && age >= 100) return { t: 'No update for ' + fmtAge(age) + '. Values may be out of date.', red: false };
   return '';
 }
@@ -470,3 +472,20 @@ function radioDefaults() {
   if (!window.confirm('Restore the compile-time radio defaults on this sender only? The receiver has to be restored too (key D on its serial port, or hold its button while it starts to enter setup mode, then Radio defaults).')) return;
   sendJSONobject({ RadioDefaults: 1 });
 }
+
+/* ---- resync button on the Settings page: the sender runs the counter handshake with the receiver (LinkSync) and counts it (LinkResyncs) ---- */
+function resyncNow() {
+  if (!window.confirm('Ask the receiver for a fresh counter handshake now? Use this when the link shows "connecting" or "no signal" while both ends are powered; commands cannot get through until the counters agree.')) return;
+  sendJSONobject({ Resync: 1 });
+  showToast('Resync asked for, watch the link status', 'info', 5000);
+}
+function resyncRender() {
+  if (currentMenu !== 'SettingsPage') return;
+  var e = document.getElementById('syncState');
+  if (!e || !e.dataset) return;
+  var L = linkInfo || {};
+  if (L.LinkSync == 1) e.textContent = 'Resyncing counters...';
+  else if (L.LinkResyncs !== undefined) e.textContent = 'Counter resyncs since the sender woke: ' + L.LinkResyncs;
+  else e.textContent = '-';
+}
+setInterval(resyncRender, 1000);

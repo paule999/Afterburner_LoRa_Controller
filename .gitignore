@@ -3,3 +3,9 @@
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
+
+# Real credentials/keys (copy include/secrets.example.h to include/secrets.h)
+include/secrets.h
+
+# Generated web page for the sender's LittleFS (python tools/pack_page.py page/index.html)
+data/index.html.gz
