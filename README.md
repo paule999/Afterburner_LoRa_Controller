@@ -268,10 +268,10 @@ passed in); only `src/` touches Arduino hardware.
    serial key (e.g. `y` to force a resync, which then may not get through).
    Earlier builds did not show this blocking behaviour, and relatedly a
    forced resync has been observed not to work. Needs investigation.
-2. **Resync controls are serial-only.** Forcing a resync (sender `y`) and
-   forgetting the sender's counter (receiver `z`) are only available from
-   the USB serial consoles. They should also be buttons on the sender's
-   Settings page and the receiver's setup page respectively.
+2. **No resync controls on the web pages.** A resync can be forced from the
+   sender's OLED menu (`Resync`) or serial `y`; the receiver forgets the
+   sender's counter if its button is held for 5 s while running, or with
+   serial `z`.
 
 ## Safety and legal notes
 

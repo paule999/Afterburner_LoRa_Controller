@@ -55,6 +55,10 @@ void SyncClient::trigger(uint32_t now) {
   state_ = Want;
 }
 
+void SyncClient::force() {
+  if (state_ == Idle) state_ = Want;      // asked for by a person: skip the back-off
+}
+
 void SyncClient::fail(uint32_t now) {
   state_ = Idle;
   gap_ = gap_ ? (gap_ * 2 > p_.maxGapMs ? p_.maxGapMs : gap_ * 2) : p_.minGapMs;

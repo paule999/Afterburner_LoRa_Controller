@@ -498,7 +498,7 @@ static void roleSerial(char ch) {
     case '-': desired10 = (int16_t)(desired10 - 5); submitCmd(ab::CMD_TEMPDESIRED, desired10); break;
     case 'w': web::apToggle(); break;
     case 'q': if (setupMode) Serial.println("# not sleeping: setup mode"); else { Serial.println("# sleep now requested"); sleepNow = true; } break;
-    case 'y': syncClient.trigger(millis()); Serial.println("# resync requested"); break;
+    case 'y': syncClient.force(); Serial.println("# resync requested"); break;
     case 'D': clearRadio(); curRadio = defaultRadio(); applyRadio(curRadio); Serial.printf("# radio defaults restored on this sender (SF%u); do the same on the receiver\n", curRadio.sf); break;
     case 'r': {
       ab::Frame f; f.type = ab::T_STATE_REQ; f.len = (uint8_t)ab::packU8(3, f.payload);
@@ -711,6 +711,7 @@ static void applyAction(const ab::UiAction& a) {
     case ab::UiAction::SendTemp: desired10 = a.value; submitCmd(ab::CMD_TEMPDESIRED, a.value); break;
     case ab::UiAction::ApOn:  web::apStart(); logEvent(ab::LogEntry::AccessPoint, 1, ab::LogEntry::Started, 0); break;
     case ab::UiAction::ApOff: web::apStop();  logEvent(ab::LogEntry::AccessPoint, 0, ab::LogEntry::Done, 0); break;
+    case ab::UiAction::Resync: syncClient.force(); Serial.println("# resync requested (menu)"); break;
     default: break;
   }
 }
@@ -809,8 +810,8 @@ static void drawWake(const ab::WakeModel& m, const ab::UiInputs& in) {
 static void drawMenu() {
   oled.setFont(u8g2_font_6x12_tf);
   for (uint8_t i = 0; i < ab::UiLogic::MENU_N; i++) {
-    oled.drawStr(0, 12 + i * 14, i == ui.menuIndex() ? ">" : " ");
-    oled.drawStr(12, 12 + i * 14, ab::UiLogic::menuLabel(i));
+    oled.drawStr(0, 11 + i * 13, i == ui.menuIndex() ? ">" : " ");     // 13 px rows: five fit on 64 px
+    oled.drawStr(12, 11 + i * 13, ab::UiLogic::menuLabel(i));
   }
 }
 static void drawLinkInfo(const ab::UiInputs& in) {

@@ -859,9 +859,16 @@ static void showMsg(const char* msg) {
   oled.sendBuffer();
 }
 
+static void forgetSender() {                            // serial 'z' or a long hold of the button
+  prefs.remove("peerlast");
+  cmdRx.guard() = ab::ReplayGuard();
+  Serial.println("# sender counter forgotten: the next authenticated frame from the sender is accepted as the new baseline");
+}
+
 static void pollButton() {
   static bool prev = digitalRead(PIN_BUTTON);            // the button may still be held from start-up (setup mode): that release must not count
   static bool armed = false;
+  static bool done = false;                              // the long hold acts once per press
   static uint32_t t = 0;
   bool now = digitalRead(PIN_BUTTON);
   if (now != prev && millis() - t > 40) {
@@ -870,10 +877,21 @@ static void pollButton() {
       lastButtonMs = millis();
       if (!oledOn) { oledOn = true; oled.setPowerSave(0); }
       armed = true;
+      done = false;
       drawOled();
     } else if (setupMode && armed) {                      // a press and release while in setup mode: leave it
       Serial.println("# button: leaving setup mode"); Serial.flush(); delay(100); ESP.restart();
     }
+  }
+  // Held for 5 s while running (a press that started after boot): forget the sender's counter.
+  if (!setupMode && armed && !done && !now && !prev && millis() - t >= 5000) {
+    done = true;
+    forgetSender();
+    lastButtonMs = millis();                             // keep the OLED on to show it
+    if (!oledOn) { oledOn = true; oled.setPowerSave(0); }
+    snprintf(line2, sizeof line2, "Sender counter");
+    snprintf(line3, sizeof line3, "FORGOTTEN");
+    drawOled();
   }
 }
 
@@ -898,9 +916,7 @@ static void handleSerial() {
       case 'x': rawDump = !rawDump; Serial.printf("\n# raw serial-link dump: %s\n", rawDump ? "on (bytes from the Afterburner are echoed here as received)" : "off"); break;
       case 'v': verbose = !verbose; Serial.printf("# verbose Afterburner frames: %s\n", verbose ? "on" : "off"); break;
       case 'z':   // forget the sender's counter: the next valid frame from it is accepted and sets the new baseline
-        prefs.remove("peerlast");
-        cmdRx.guard() = ab::ReplayGuard();
-        Serial.println("# sender counter forgotten: the next authenticated frame from the sender is accepted as the new baseline");
+        forgetSender();
         break;
       case 'D': clearRadio(); Serial.println("# saved radio settings cleared: restart to use the compile-time defaults"); break;
       case 'R': abShutdownAndRestart(); break;

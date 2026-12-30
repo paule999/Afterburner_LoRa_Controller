@@ -104,7 +104,7 @@ struct UiInputs {
 };
 
 struct UiAction {
-  enum Kind : uint8_t { None, SendRun, SendTemp, ApOn, ApOff };
+  enum Kind : uint8_t { None, SendRun, SendTemp, ApOn, ApOff, Resync };
   Kind kind = None;
   int16_t value = 0;     // SendRun: 0/1; SendTemp: x10 C (already stepped and clamped)
 };
@@ -167,7 +167,7 @@ class UiLogic {
   Screen screen() const { return screen_; }
   uint8_t menuIndex() const { return menu_; }
   uint8_t logScroll() const { return logScroll_; }
-  static const uint8_t MENU_N = 4;            // Link info, Commands, About, Back
+  static const uint8_t MENU_N = 5;            // Link info, Commands, Resync, About, Back
   static const char* menuLabel(uint8_t i);
 
   void wakeModel(const UiInputs& in, uint32_t now, WakeModel& out) const;

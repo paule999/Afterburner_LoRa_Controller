@@ -54,7 +54,7 @@ void EventLog::add(uint8_t kind, int16_t value, uint8_t result, uint8_t tries, u
 
 // ---------------------------------------------------------------- UiLogic
 namespace {
-const char* const MENU[] = { "Link info", "Commands", "About", "Back" };
+const char* const MENU[] = { "Link info", "Commands", "Resync", "About", "Back" };
 
 const char* shortRun(uint8_t rs) {
   switch (rs) {
@@ -144,7 +144,8 @@ UiAction UiLogic::onButton(uint8_t btn, ButtonDecoder::Event ev, const UiInputs&
       else if (btn == BTN_UP) menu_ = (uint8_t)((menu_ + 1) % MENU_N);
       else if (menu_ == 0) screen_ = SCR_LINK;
       else if (menu_ == 1) { logScroll_ = 0; screen_ = SCR_LOG; }
-      else if (menu_ == 2) screen_ = SCR_ABOUT;
+      else if (menu_ == 2) { a.kind = UiAction::Resync; screen_ = SCR_LINK; }   // the link page shows the resync count
+      else if (menu_ == 3) screen_ = SCR_ABOUT;
       else toWake();
       break;
     case SCR_LOG:

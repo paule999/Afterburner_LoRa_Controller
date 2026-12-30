@@ -70,6 +70,7 @@ class SyncClient {
   // Something suggests the counters are out of step (silence, no ACK, stale frame, HELLO). Ignored while a handshake runs
   // or inside the back-off gap after a failed one.
   void trigger(uint32_t now);
+  void force();                  // manual request: ignores the back-off
   // Call regularly with a fresh random value. Returns what to transmit now, if anything.
   Action poll(uint32_t now, uint32_t fresh);
   // A CHAL frame arrived. True if it answers our request: set the sender counter to *newTxCtr (and persist it) and take the
