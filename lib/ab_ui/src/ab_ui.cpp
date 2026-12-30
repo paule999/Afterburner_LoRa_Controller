@@ -209,7 +209,7 @@ void UiLogic::wakeModel(const UiInputs& in, uint32_t now, WakeModel& m) const {
   else if (in.haveStatus) fmt10(m.setTemp, sizeof m.setTemp, in.tempDesired10);
   else strcpy(m.setTemp, "--");
 
-  if (!in.haveStatus) strcpy(m.status, noReply(in, now) ? "no link" : "connecting...");
+  if (!in.haveStatus) strcpy(m.status, (in.noHeaterData && in.heardRx) ? "no heater data" : noReply(in, now) ? "no link" : "connecting...");
   else if (in.errorState >= 2) snprintf(m.status, sizeof m.status, "%s", errorString(in.errorState));
   else snprintf(m.status, sizeof m.status, "%s", shortRun(in.runState));
 

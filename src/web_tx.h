@@ -103,6 +103,7 @@ static void begin() {
 }
 
 static void onStatus(const ab::Status& s) { shadow.onStatus(s); }
+static void onNoData(bool abUp, bool abWifi) { shadow.onNoData(abUp, abWifi); }
 static void setRadio(const ab::RadioInfo& r) { shadow.setRadio(r); }
 static void setLink(const ab::LinkInfo& l) { shadow.setLink(l); }
 static void onConfig(const ab::Config& c) { shadow.onConfig(c); }

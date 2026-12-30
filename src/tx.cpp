@@ -157,6 +157,7 @@ static uint32_t framesIn = 0;              // frames with a valid MAC that were 
 static uint16_t resyncsDone = 0;
 static ab::Status status;
 static bool haveStatus = false;
+static bool noHeaterData = false;                  // the receiver says LoRa is fine but it has nothing from the heater
 static int16_t desired10 = 165;
 
 enum : uint8_t { FB_SENDING = 1, FB_ACKED = 2, FB_REJECTED = 3, FB_UNCONFIRMED = 4, FB_NOECHO = 5 };   // = ab::CmdFeedback::State
@@ -404,7 +405,7 @@ static void onFrame(const ab::Frame& f, float rssi, float snr) {
     case ab::T_STATUS: {
       ab::Status s;
       if (!ab::unpackStatus(f.payload, f.len, s)) break;
-      status = s; haveStatus = true; desired10 = s.tempDesired10;
+      status = s; haveStatus = true; noHeaterData = false; desired10 = s.tempDesired10;
       if (s.hasExt) { uiHaveVolts = true; uiVolts10 = s.inputV10; }
       web::onStatus(s);
       Serial.printf("[TX] STATUS ctr %u run %u err %u cur %.1f des %.1f ab=%d low=%d fuel=%u%s  rssi %.0f snr %.1f\n",
@@ -417,6 +418,15 @@ static void onFrame(const ab::Frame& f, float rssi, float snr) {
         ab::Frame a; a.type = ab::T_ACK_EVT; a.len = (uint8_t)ab::packU16(f.ctr, a.payload);
         sendNew(a);
       }
+      break;
+    }
+    case ab::T_LINK: {
+      uint8_t fl;
+      if (!ab::unpackU8(f.payload, f.len, fl)) break;
+      haveStatus = false; noHeaterData = true;           // never show old readings as if they were live
+      status.abUp = (fl & ab::LINK_AB_UP) != 0; status.abWifi = (fl & ab::LINK_AB_WIFI) != 0;
+      web::onNoData(status.abUp, status.abWifi);
+      Serial.printf("[TX] LINK ctr %u: receiver has no heater data, ab=%d wifi=%d\n", f.ctr, status.abUp, status.abWifi);
       break;
     }
     case ab::T_CONFIG: {
@@ -672,8 +682,9 @@ static ab::UiInputs buildInputs(uint32_t now) {
   if (haveStatus) {
     in.runState = status.runState; in.errorState = status.errorState;
     in.tempCurrent10 = status.tempCurrent10; in.tempDesired10 = status.tempDesired10;
-    in.abUp = status.abUp; in.abWifi = status.abWifi;
   }
+  in.noHeaterData = noHeaterData;
+  if (haveStatus || noHeaterData) { in.abUp = status.abUp; in.abWifi = status.abWifi; }
   in.hasVolts = uiHaveVolts; in.inputV10 = uiVolts10;
   if (haveCfg) {
     in.thermStep = lastCfg.thermStep ? lastCfg.thermStep : 1;

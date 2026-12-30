@@ -62,6 +62,7 @@ class Shadow {
   void setRadio(const RadioInfo& r) { cur_.r = r; cur_.hasRadio = true; }
   void setLink(const LinkInfo& l) { cur_.l = l; cur_.hasLink = true; }
   void onStatus(const Status& s);      // tier-C fields are kept when a later STATUS has none
+  void onNoData(bool abUp, bool abWifi) { cur_.noData = true; cur_.s.abUp = abUp; cur_.s.abWifi = abWifi; }
   void onConfig(const Config& c);
   void setRadioCfg(uint8_t state, uint8_t why) { cur_.rcState = state; cur_.rcWhy = why; }
   void setSetupMode(bool on) { cur_.setup = on; }
@@ -77,7 +78,7 @@ class Shadow {
   size_t diffJson(char* out, size_t cap);
 
  private:
-  struct Snap { bool hasStatus = false, hasConfig = false, hasRadio = false, hasLink = false, hasSettings = false, setup = false; uint8_t rcState = 0, rcWhy = 0; Settings st; Status s; Config c; RadioInfo r; LinkInfo l; CmdFeedback cmd; };
+  struct Snap { bool hasStatus = false, hasConfig = false, hasRadio = false, hasLink = false, hasSettings = false, setup = false, noData = false; uint8_t rcState = 0, rcWhy = 0; Settings st; Status s; Config c; RadioInfo r; LinkInfo l; CmdFeedback cmd; };
   static size_t render(const Snap& cur, const Snap* prev, char* out, size_t cap);
   Snap cur_, sent_;
 };

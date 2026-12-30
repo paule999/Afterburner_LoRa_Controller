@@ -327,6 +327,14 @@ static uint16_t sendStatus(bool needAck) {
   return c;
 }
 
+static void sendNoData() {
+  ab::Frame f; f.type = ab::T_LINK;
+  uint8_t fl = (table.abUp() ? ab::LINK_AB_UP : 0) | (table.wifiUp() ? ab::LINK_AB_WIFI : 0);
+  f.len = (uint8_t)ab::packU8(fl, f.payload);
+  uint16_t c = sendNew(f);
+  Serial.printf("[RX] -> LoRa LINK ctr %u: no heater data yet, ab=%d wifi=%d\n", c, table.abUp(), table.wifiUp());
+}
+
 static void sendConfig() {
   ab::Config c;
   table.fillConfig(c);
@@ -759,6 +767,8 @@ static void bridgeLoop(uint32_t now) {
   ab::StateTable::Kind k = table.poll(now);
   if (k == ab::StateTable::Config) {
     sendConfig();
+  } else if (k == ab::StateTable::NoData) {
+    sendNoData();
   } else if (k == ab::StateTable::Snapshot || k == ab::StateTable::Event) {
     uint16_t c = sendStatus(k == ab::StateTable::Event);
     if (k == ab::StateTable::Event) statusRetry.start(c, now, (uint32_t)random(500));

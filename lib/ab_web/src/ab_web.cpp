@@ -119,12 +119,17 @@ void Shadow::onStatus(const Status& s) {
   }
   cur_.s = n;
   cur_.hasStatus = true;
+  cur_.noData = false;
 }
 
 void Shadow::onConfig(const Config& c) { cur_.c = c; cur_.hasConfig = true; }
 
 size_t Shadow::render(const Snap& cur, const Snap* prev, char* out, size_t cap) {
   W w(out, cap);
+  if (prev ? cur.noData != prev->noData : (cur.noData || cur.hasStatus)) w.pair("LinkData", "%u", cur.noData ? 0u : 1u);
+  if (cur.noData && !cur.hasStatus) {
+    w.pair("LinkAB", "%u", cur.s.abUp ? 1u : 0u); w.pair("LinkWiFi", "%u", cur.s.abWifi ? 1u : 0u);
+  }
   if (cur.hasStatus) {
     const Status& s = cur.s;
     const Status* p = (prev && prev->hasStatus) ? &prev->s : nullptr;

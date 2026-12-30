@@ -15,6 +15,7 @@ static const size_t AB_MAX_FRAME = AB_HDR_LEN + AB_MAX_PAYLOAD + AB_MAC_LEN;
 enum Type : uint8_t {
   T_STATUS = 0x01,     // RX -> TX
   T_CONFIG = 0x02,     // RX -> TX
+  T_LINK = 0x03,       // RX -> TX  (LINK_* flags): LoRa is fine but the receiver has no heater state yet
   T_CMD = 0x10,        // TX -> RX
   T_ACK = 0x11,        // RX -> TX  (ackCtr, result)
   T_ACK_EVT = 0x12,    // TX -> RX  (ackCtr)
@@ -31,6 +32,8 @@ enum Type : uint8_t {
   T_SYNC_DONE = 0x43,  // RX -> TX  (nonceR)
   T_SYNC_HELLO = 0x44  // RX -> TX  (no payload): 'your frames are stale, please resync'
 };
+
+enum LinkFlag : uint8_t { LINK_AB_UP = 1, LINK_AB_WIFI = 2 };
 
 enum NodeId : uint8_t { NODE_TX = 1, NODE_RX = 2 };
 

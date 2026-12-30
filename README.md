@@ -244,12 +244,11 @@ passed in); only `src/` touches Arduino hardware.
 - **No page on the sender** (`[WEB] no page in LittleFS` on serial):
   run `tools/pack_page.py` and `pio run -e TX -t uploadfs`, then check
   the AP is on (double-tap ENTER) and browse to <http://192.168.5.1/>.
-- **Sender says link lost but the receiver is clearly alive:** see known
-  limitation 1 below — if the receiver has never received a complete
-  heater state it sends nothing on LoRa. Check the receiver OLED/serial:
+- **Sender shows `no heater data`:** LoRa is working, but the receiver has
+  never received a complete heater state. Check the receiver OLED/serial:
   is the Afterburner link up (`c` reports what's missing)?
 - **Stuck on "connecting" after counters drift:** resync is automatic
-  (120 s silence) — see limitation 2 before forcing it.
+  (120 s silence) — see limitation 1 before forcing it.
 - **Receiver websocket keeps failing:** check `AB_WS_HOST`/`AB_WS_PORT`/
   `AB_WS_PATH` against a known-working sketch, and allow for the 35 s
   hold-off after failed attempts. Receiver keys `v`/`c` show what arrives.
@@ -263,22 +262,13 @@ passed in); only `src/` touches Arduino hardware.
 
 ## Known limitations
 
-1. **No LoRa heartbeat before the first complete heater state.** If the
-   receiver boots without complete data from the heater (websocket/serial),
-   `StateTable::poll()` supplies nothing — it requires RunState, ErrorState,
-   TempCurrent and TempDesired — so the receiver stays silent on LoRa and
-   the sender reports the link down, even though the LoRa side is fine.
-   (Once valid state has arrived it is retained and heartbeats continue
-   through later heater outages.) A fix would send an explicit LoRa link
-   heartbeat that says "heater state unavailable" instead of inventing
-   zero readings, so "LoRa OK, heater link down" is distinguishable.
-2. **Counter desync can wedge the sender.** When the counters go out of
+1. **Counter desync can wedge the sender.** When the counters go out of
    sync the sender can sit on "connecting" with everything else — including
    the serial console — apparently blocked; you have to be quick to land a
    serial key (e.g. `y` to force a resync, which then may not get through).
    Earlier builds did not show this blocking behaviour, and relatedly a
    forced resync has been observed not to work. Needs investigation.
-3. **Resync controls are serial-only.** Forcing a resync (sender `y`) and
+2. **Resync controls are serial-only.** Forcing a resync (sender `y`) and
    forgetting the sender's counter (receiver `z`) are only available from
    the USB serial consoles. They should also be buttons on the sender's
    Settings page and the receiver's setup page respectively.

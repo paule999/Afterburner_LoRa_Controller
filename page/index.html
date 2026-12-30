@@ -9347,11 +9347,12 @@ function linkSummary() {
   if (linkInfo.LinkLoRa === undefined) return 'Link: waiting for sender';
   if (linkInfo.LinkLoRa != 1) return 'Link: LoRa lost, values ' + fmtAge(age) + ' old';
   if (linkInfo.LinkAB == 0) return 'Link: heater offline' + ageTxt;
+  if (linkInfo.LinkData === 0) return 'Link: LoRa OK, no heater data yet';
   return 'Link: LoRa OK' + (linkInfo.LinkRSSI !== undefined ? ' ' + linkInfo.LinkRSSI + ' dBm' : '') + ageTxt;
 }
 
 var LINK_KEYS = ['LoRaSF', 'LoRaBW', 'LoRaFreq', 'LoRaPower', 'LoRaCR', 'LinkLoRa', 'LinkAge', 'LinkRSSI', 'LinkSNR', 'LinkFrames', 'LinkBad',
-                 'LinkDropped', 'LinkSync', 'LinkResyncs', 'LinkAB', 'LinkWiFi'];
+                 'LinkDropped', 'LinkSync', 'LinkResyncs', 'LinkAB', 'LinkWiFi', 'LinkData'];
 
 function lnkRow(id, colour, text) {
   var d = document.getElementById('dot' + id), v = document.getElementById('val' + id);
@@ -9457,6 +9458,7 @@ function staleText() {
   if (linkInfo.LinkLoRa === undefined) return '';
   if (linkInfo.LinkLoRa != 1) return { t: 'LoRa link lost.' + a, red: true };
   if (linkInfo.LinkAB == 0) return { t: 'Heater offline (the receiver cannot reach it).' + a, red: true };
+  if (linkInfo.LinkData === 0) return { t: 'The receiver has no heater data. Values are out of date.', red: true };
   if (age !== undefined && age >= 100) return { t: 'No update for ' + fmtAge(age) + '. Values may be out of date.', red: false };
   return '';
 }

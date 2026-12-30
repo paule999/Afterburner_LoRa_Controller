@@ -84,6 +84,7 @@ struct UiInputs {
   bool haveStatus = false;        // a STATUS arrived since wake (before that the page shows dashes)
   bool haveConfig = false;        // the CONFIG block arrived: thermStep / thermMin10 / thermMax10 are usable...
                                   // ...without it short UP/DOWN still work (0.5 C steps, no clamp); it only refines them
+  bool noHeaterData = false;      // the receiver is reachable but has nothing from the heater yet
   uint8_t runState = 0, errorState = 1;
   int16_t tempCurrent10 = 0, tempDesired10 = 0;
   bool hasVolts = false; uint8_t inputV10 = 0;

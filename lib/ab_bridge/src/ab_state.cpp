@@ -205,7 +205,16 @@ StateTable::Kind StateTable::poll(uint32_t now) {
       return Config;
     }
   }
-  if (!haveA()) return None;
+  if (!haveA()) {
+    // Nothing to report about the heater, but say that LoRa works: at once, on a link change, when asked, and as a heartbeat.
+    bool changed = abUp_ != noDataUp_ || wifiUp_ != noDataWifi_;
+    uint32_t age = now - lastSendMs_;
+    if (noDataSent_ && !forceSnapshot_ && !(changed && age >= r_.p1DebounceMs) && age < r_.heartbeatMs) return None;
+    noDataSent_ = true; noDataUp_ = abUp_; noDataWifi_ = wifiUp_;
+    forceSnapshot_ = false;
+    lastSendMs_ = now;
+    return NoData;
+  }
   if (!everSent_ && configDirty_ && haveConfig()) return None;   // first snapshot waits so the config block goes out first
 
   bool first = !everSent_;

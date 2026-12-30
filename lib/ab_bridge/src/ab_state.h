@@ -34,7 +34,7 @@ struct RulesCfg {
 
 class StateTable {
  public:
-  enum Kind : uint8_t { None, Config, Event, Snapshot };
+  enum Kind : uint8_t { None, Config, Event, Snapshot, NoData };
   enum Echo : uint8_t { EchoNone, EchoOk, EchoResync, EchoTimeout };   // EchoResync: ask the Afterburner to resend everything, then keep waiting
 
   StateTable() {}
@@ -61,6 +61,7 @@ class StateTable {
   Echo pollEcho(uint32_t nowMs, uint16_t* cmdCtrOut);
 
   bool abUp() const { return abUp_; }
+  bool wifiUp() const { return wifiUp_; }
   bool haveA() const { return haveRun_ && haveErr_ && haveCur_ && haveDes_; }
   // The sender needs the limits and nothing else from the config block (see the comment at CFG_REQUIRED).
   bool haveConfig() const { return (cfgHave_ & CF_THERMOSTAT) && haveTempLimits(); }
@@ -137,6 +138,7 @@ class StateTable {
   // transmit bookkeeping
   Sent sent_;
   bool everSent_ = false, lastWithExt_ = false, forceSnapshot_ = false, p1Pending_ = false, evPending_ = false;
+  bool noDataSent_ = false, noDataUp_ = false, noDataWifi_ = false;   // what the last NoData heartbeat said
   uint32_t lastSendMs_ = 0, lastCurSendMs_ = 0, lastExtSendMs_ = 0, p1Since_ = 0, evSince_ = 0;
 
   // echo watch
