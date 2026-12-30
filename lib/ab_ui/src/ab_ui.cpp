@@ -140,16 +140,16 @@ UiAction UiLogic::onButton(uint8_t btn, ButtonDecoder::Event ev, const UiInputs&
       break;
     case SCR_MENU:
       if (isLong) { toWake(); break; }
-      if (btn == BTN_UP) menu_ = (uint8_t)((menu_ + MENU_N - 1) % MENU_N);
-      else if (btn == BTN_DOWN) menu_ = (uint8_t)((menu_ + 1) % MENU_N);
+      if (btn == BTN_DOWN) menu_ = (uint8_t)((menu_ + MENU_N - 1) % MENU_N);
+      else if (btn == BTN_UP) menu_ = (uint8_t)((menu_ + 1) % MENU_N);
       else if (menu_ == 0) screen_ = SCR_LINK;
       else if (menu_ == 1) { logScroll_ = 0; screen_ = SCR_LOG; }
       else if (menu_ == 2) screen_ = SCR_ABOUT;
       else toWake();
       break;
     case SCR_LOG:
-      if (btn == BTN_UP && !isLong) { if (logScroll_) logScroll_--; }
-      else if (btn == BTN_DOWN && !isLong) { if (in.logCount && logScroll_ + 1 < in.logCount) logScroll_++; }
+      if (btn == BTN_DOWN && !isLong) { if (logScroll_) logScroll_--; }
+      else if (btn == BTN_UP && !isLong) { if (in.logCount && logScroll_ + 1 < in.logCount) logScroll_++; }
       else screen_ = SCR_MENU;
       break;
     case SCR_LINK:
